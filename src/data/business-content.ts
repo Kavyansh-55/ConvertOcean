@@ -155,6 +155,19 @@ export const profitMarginCalculatorContent = `
     <li><strong>Find Cost from Revenue & Desired Margin:</strong> Input your target retail price and desired margin percentage. The calculator determines the maximum wholesale cost your business can afford to spend to hit that profitability target.</li>
   </ul>
 
+  <h3>Worked Examples for All Three Modes.</h3>
+  <p>
+    The same deal should give the same answer whichever field you start from. These three examples use a $60 cost and a $100 selling price:
+  </p>
+  <ul>
+    <li><strong>Cost &amp; Revenue → Margin:</strong> enter cost $60 and revenue $100. Gross profit is $40, margin is 40%, and markup is 66.67%.</li>
+    <li><strong>Cost &amp; Margin → Price:</strong> enter cost $60 and a 40% target margin. Required selling price is $60 ÷ (1 − 0.40) = $100, with the same $40 profit and 66.67% markup.</li>
+    <li><strong>Revenue &amp; Margin → Cost:</strong> enter revenue $100 and a 40% target margin. The maximum cost that still leaves a 40% margin is $100 × (1 − 0.40) = $60.</li>
+  </ul>
+  <p>
+    If you add 40% to the $60 cost instead of dividing by 0.60, you get $84 — which is a 28.6% margin and leaves $16 less profit on every sale than the target. That is the margin-versus-markup mistake in one line. For the full explanation, worked income statement, and small-business benchmarks, read our guide on <a href="/guides/how-to-calculate-profit-margin/">how to calculate profit margin</a>.
+  </p>
+
   <h3>Markup vs. Margin: What is the Difference?</h3>
   <p>
     Understanding the mathematical distinction between margin and markup is essential for healthy commercial accounting:
@@ -206,6 +219,11 @@ export const profitMarginCalculatorContent = `
     <strong>Markup Percentage:</strong> (Profit ÷ Cost) × 100 = ($40 ÷ $60) × 100 = 66.67%
   </blockquote>
 
+  <h3>Tax-Inclusive Prices: Strip the Tax Before Measuring Margin.</h3>
+  <p>
+    If your shelf price already includes sales tax, GST, or VAT, that tax is collected on behalf of the tax authority and is not revenue you keep. A $108.25 tax-inclusive price at 8.25% sales tax is really $100.00 of revenue plus $8.25 of tax; calculating margin on the $108.25 figure overstates revenue. Use the reverse mode of our <a href="/sales-tax-calculator/">Sales Tax Calculator</a> to recover the pre-tax price first, then enter that net figure as revenue here.
+  </p>
+
   <h3>Related Calculations and Financial Tools.</h3>
   <p>
     Once you determine your product costs and selling prices, find how many units that margin must sell to cover your overheads with the <a href="/break-even-calculator/">Break-Even Calculator</a>, and use our <a href="/sales-tax-calculator/">Sales Tax Calculator</a> to estimate total customer billing amounts with tax. If you need to invoice your business clients, generate an A4 PDF using the <a href="/invoice-generator/">Invoice Generator</a> or issue proof of payment with the <a href="/receipt-generator/">Receipt Generator</a>. For tracking general metrics, consult the <a href="/percentage-calculator/">Percentage Calculator</a>.
@@ -213,7 +231,7 @@ export const profitMarginCalculatorContent = `
 
   <h3>Accuracy, Methodology, and Review.</h3>
   <p>
-    This calculator implements the standard gross-margin and markup definitions used in accounting: <code>Margin = (Profit ÷ Revenue) × 100</code> and <code>Markup = (Profit ÷ Cost) × 100</code>. Every formula is displayed on this page so you can verify any result by hand, and outputs are checked against worked examples like the one above whenever the tool is updated. <em>Last reviewed: July 2026.</em> Results are informational — for pricing or tax-filing decisions, confirm figures with a qualified accountant. Read more about <a href="/about/">how we build and test our tools</a>.
+    This calculator implements the standard gross-margin and markup definitions used in accounting: <code>Margin = (Profit ÷ Revenue) × 100</code> and <code>Markup = (Profit ÷ Cost) × 100</code>. Every formula is displayed on this page so you can verify any result by hand. The tool is regression-tested against worked cases including cost $60 / revenue $100 (40% margin, 66.67% markup), $1,200 / $1,500 (20% margin), and $10 / $11 (9.09% margin) — verifying that margin is divided by revenue and markup by cost. <em>Last reviewed: December 2026.</em> Results are informational — for pricing or tax-filing decisions, confirm figures with a qualified accountant. Read more about <a href="/about/">how we build and test our tools</a>.
   </p>
 
   <h3>Client-Side Computation Guarantee.</h3>
@@ -319,13 +337,17 @@ export const salesTaxCalculatorContent = `
     Our tool includes quick presets for major international tax jurisdictions:
   </p>
   <ul>
-    <li><strong>United States:</strong> Features the US average combined sales tax rate (7.53%), plus a picker for each state.</li>
+    <li><strong>United States:</strong> Features the US average combined sales tax rate (7.53%), plus a picker that loads each state's average combined state and local rate.</li>
     <li><strong>United Kingdom:</strong> Features the UK Standard Value Added Tax (VAT) rate of 20%.</li>
     <li><strong>Canada:</strong> Includes the standard GST (5%) and common HST (13%) configurations.</li>
     <li><strong>Australia:</strong> Includes the standard Australian GST rate of 10%.</li>
+    <li><strong>Germany:</strong> Includes the standard VAT rate of 19%.</li>
     <li><strong>India:</strong> Features the standard GST rate for services (18%).</li>
     <li><strong>Japan:</strong> Includes the standard Consumption Tax rate of 10%.</li>
   </ul>
+  <p>
+    The US average and state figures come from the <a href="https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/" target="_blank" rel="noopener">Tax Foundation's State and Local Sales Tax Rates, Midyear 2026</a>, based on data as of July 1, 2026. The state picker loads a statewide average, not the exact rate for a street address: local city, county, and transit district rates vary within each state. Our <a href="/guides/us-sales-tax-by-state/">US sales tax by state guide</a> lists every state's combined rate alongside its state-level and local components.
+  </p>
 
   <h3>Sales Tax Formulas.</h3>
   <p>
@@ -359,6 +381,9 @@ export const salesTaxCalculatorContent = `
     <code>Net Price = $108.25 ÷ (1 + 0.0825) = $100.00</code><br/>
     <code>Tax Amount = $108.25 − $100.00 = $8.25</code>
   </blockquote>
+  <p>
+    Why reverse tax is division, not subtraction: on a $120 total at 20%, simply multiplying $120 × 20% gives $24 of tax, but that treats the tax-inclusive total as if it were the pre-tax base. The correct answer is $120 ÷ 1.20 = $100 net price, with $20 of VAT — the $100 base is what the 20% was charged on. The difference grows with the rate and matters whenever you record net revenue or claim input tax from a gross receipt.
+  </p>
 
   <h3>Related Billing and Accounting Tools.</h3>
   <p>
@@ -367,7 +392,7 @@ export const salesTaxCalculatorContent = `
 
   <h3>Accuracy, Methodology, and Review.</h3>
   <p>
-    Tax math uses the standard net-to-gross and reverse (tax-inclusive) formulas shown above, verified against hand-worked examples. One important honest note: the country presets (US average, UK VAT, Canadian GST/HST, Australian GST, Indian GST, Japanese Consumption Tax) are <strong>indicative standard rates</strong> — actual rates vary by state, province, product category, and legislation changes. Always confirm your exact local rate with your tax authority before invoicing or filing. Preset rates are periodically re-checked. <em>Last reviewed: July 2026.</em> Read more about <a href="/about/">how we build and test our tools</a>.
+    Tax math uses the standard net-to-gross and reverse (tax-inclusive) formulas shown above. The calculator is regression-tested against worked cases including $100 at 7.53% ($7.53 tax, $107.53 total), $49.99 at 20% ($10.00 tax, $59.99 total), and reverse-calculating $120 including 20% back to a $100.00 net price and $20.00 tax. One important honest note: the country presets (US average, UK VAT, Canadian GST/HST, Australian GST, German VAT, Indian GST, Japanese Consumption Tax) are <strong>indicative standard rates</strong> — actual rates vary by state, province, product category, and legislation changes. Always confirm your exact local rate with your tax authority before invoicing or filing. Preset rates are periodically re-checked. <em>Last reviewed: December 2026.</em> Read more about <a href="/about/">how we build and test our tools</a>.
   </p>
 
   <h3>Absolute Financial Confidentiality.</h3>
@@ -429,7 +454,52 @@ export const breakEvenCalculatorContent = `
     <strong>For $2,500 monthly profit:</strong> ($5,000 + $2,500) ÷ $25 = 300 candles
   </blockquote>
   <p>
-    The insight: candle number 201 is the first one you truly profit from. If a marketplace raises its commission by $2 per unit, your contribution margin drops to $23 and break-even jumps to 218 candles — the calculator lets you test scenarios like this in seconds.
+    The insight: candle number 201 is the first one you truly profit from. The other two modes reuse the same numbers:
+  </p>
+  <ul>
+    <li><strong>Units for a target profit:</strong> fixed costs $5,000 plus a $2,500 profit goal, divided by the $25 contribution margin, gives 300 candles and $11,700 of revenue.</li>
+    <li><strong>Required price:</strong> if you expect to sell 250 candles, the fixed costs need $5,000 ÷ 250 = $20 of contribution per candle. Adding the $14 variable cost means the minimum break-even price is $34.00 (250 × $34 = $8,500 of revenue).</li>
+  </ul>
+
+  <h3>How Sensitive Is the Answer?</h3>
+  <p>
+    Because contribution margin sits in the denominator, a small change in price or unit cost moves the break-even volume by more than the change itself. Using the candle example ($5,000 fixed, $39 price, $14 variable cost, 200-unit base):
+  </p>
+  <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+      <thead>
+        <tr style="background-color: var(--colors-canvas-soft-2);">
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Scenario</th>
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">New contribution</th>
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Break-even units</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Base case</td>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$25.00</td>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">200</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Price rises $3 (to $42)</td>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$28.00</td>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">179</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Marketplace fee adds $2 per unit</td>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$23.00</td>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">218</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Fixed costs cut $500 (to $4,500)</td>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$25.00</td>
+          <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">180</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    A $3 price increase lowers the break-even by 21 units (10.5%), while a $2 commission increase raises it by 18 units (9%). That asymmetry is why testing scenarios in the calculator is more useful than memorising one break-even number. For the full formula walkthrough and a café example, read our guide on <a href="/guides/how-to-calculate-break-even-point/">how to calculate break-even point</a>.
   </p>
 
   <h3>Who Uses Break-Even Analysis.</h3>
@@ -447,7 +517,7 @@ export const breakEvenCalculatorContent = `
 
   <h3>Accuracy, Methodology, and Review.</h3>
   <p>
-    This calculator implements the standard cost-volume-profit (CVP) identities used in managerial accounting: <code>Break-Even Units = Fixed Costs ÷ (Price − Variable Cost)</code> and <code>Required Units = (Fixed Costs + Target Profit) ÷ Contribution Margin</code>. Unit results are rounded up to the next whole unit, and every calculation displays its substituted formula so you can verify the arithmetic by hand. Outputs are checked against worked examples like the one above whenever the tool is updated. <em>Last reviewed: July 2026.</em> Results are informational — classic CVP analysis assumes constant prices and unit costs across the volume range, so confirm major decisions with a qualified accountant. Read more about <a href="/about/">how we build and test our tools</a>.
+    This calculator implements the standard cost-volume-profit (CVP) identities used in managerial accounting: <code>Break-Even Units = Fixed Costs ÷ (Price − Variable Cost)</code> and <code>Required Units = (Fixed Costs + Target Profit) ÷ Contribution Margin</code>. Unit results are rounded up to the next whole unit, and every calculation displays its substituted formula so you can verify the arithmetic by hand. The tool is regression-tested against worked cases such as $5,000 fixed / $6 variable / $16 price (500 units), $1,200 / $2.50 / $10 (160 units), and $900 / $0 / $3 (300 units); a price at or below variable cost returns a plain explanation instead of a negative or infinite result. <em>Last reviewed: December 2026.</em> Results are informational — classic CVP analysis assumes constant prices and unit costs across the volume range, so confirm major decisions with a qualified accountant. Read more about <a href="/about/">how we build and test our tools</a>.
   </p>
 
   <h3>Client-Side Computation Guarantee.</h3>

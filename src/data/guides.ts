@@ -224,7 +224,7 @@ const allGuides: GuideSource[] = [
     readTime: '6 min read',
     publishDate: 'June 20, 2026',
     relatedTools: ['png-to-jpg', 'jpg-to-png', 'png-to-webp', 'webp-to-png', 'jpg-to-webp', 'webp-to-jpg', 'avif-to-jpg', 'avif-to-png', 'heic-to-png'],
-    relatedGuides: ['how-ocr-works'],
+    relatedGuides: ['how-ocr-works', 'resize-photo-signature-for-online-forms'],
     intro: 'Choosing the correct image extension determines your website\'s loading speed, graphic rendering quality, and layout presentation. Understand the differences between PNG and JPG to make the right choice.',
     contentHtml: `
       <h2>The Core Difference: Lossless vs. Lossy Compression</h2>
@@ -252,8 +252,8 @@ const allGuides: GuideSource[] = [
             </tr>
             <tr>
               <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline); font-weight: 600;">Transparency Support</td>
-              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Yes (Alpha channel transparency)</td>
-              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">No (transparent pixels turn white/black)</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Yes (alpha channel transparency)</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">No — transparent areas must be flattened onto a solid colour (white in our converter)</td>
             </tr>
             <tr>
               <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline); font-weight: 600;">Best Used For</td>
@@ -271,6 +271,18 @@ const allGuides: GuideSource[] = [
 
       <h2>Transparency and Alpha Channels</h2>
       <p>If your layout requires a logo or illustration to sit transparently over a colored background, <strong>JPG is out</strong>: you need a format with an alpha channel. PNG is the most widely supported one; WebP and AVIF support transparency too. Saving a transparent logo as a JPG will automatically fill the transparent areas with a solid color, usually white, breaking your page design.</p>
+
+      <h2>What Actually Happens When You Convert</h2>
+      <p>Both PNG and JPG store raster pixels, so converting between them is a re-encode rather than a redraw. ConvertOcean's <a href="/png-to-jpg/">PNG to JPG converter</a> draws the image onto a canvas over a white background — transparent pixels become white instead of the black some naive converters produce — and encodes it as JPEG at 92% quality. Pixel dimensions are preserved, so a 2400×1600 PNG produces a 2400×1600 JPG that is usually a fraction of the size. The conversion runs in both directions: <a href="/jpg-to-png/">JPG to PNG</a> re-encodes at lossless quality, which is useful for editing without repeated loss but cannot restore detail the original JPEG already discarded. Re-encoding through a canvas also drops metadata such as camera EXIF and GPS coordinates, which is worth knowing before you share a photo of a document or your home.</p>
+
+      <h2>A 10-Second Decision Guide</h2>
+      <ul>
+        <li><strong>A photograph or realistic scene</strong> → JPG (or WebP for the web). Lossy compression is designed for exactly this content, and the file is much smaller.</li>
+        <li><strong>A logo, icon, illustration, or UI mockup</strong> → PNG (or SVG for vector logos). Sharp edges and flat colours stay crisp; JPG adds fuzzy halos around them.</li>
+        <li><strong>A screenshot containing text</strong> → PNG. Text is the worst case for JPEG: lossy compression blurs letter edges and the file often ends up no smaller than a well-compressed PNG.</li>
+        <li><strong>Any image that needs a transparent background</strong> → PNG, WebP, or AVIF — never JPG.</li>
+        <li><strong>A photo headed for a website</strong> → WebP or AVIF if the platform accepts them; keep JPG as the universal fallback for older software and upload forms.</li>
+      </ul>
 
       <h2>When to Convert Image Formats</h2>
       <p>Understanding when to convert formats can improve web loading times and storage management:</p>
@@ -295,7 +307,15 @@ const allGuides: GuideSource[] = [
       },
       {
         question: 'Which image format loads faster on web pages?',
-        answer: 'JPG generally loads faster because it yields significantly smaller file sizes. However, for simple icons and logos, a compressed PNG or vector SVG is often the best choice.'
+        answer: 'JPG generally loads faster because it yields significantly smaller file sizes. However, for simple icons and logos, a compressed PNG or vector SVG is often the best choice — and WebP or AVIF usually beats both for photos at equivalent quality.'
+      },
+      {
+        question: 'Should screenshots and text images be PNG or JPG?',
+        answer: 'PNG. Screenshots are dominated by sharp text and flat interface colours, which lossless PNG stores cleanly. JPEG compression adds ringing and blur around letter edges, making text harder to read while often saving little space on a mostly white screen.'
+      },
+      {
+        question: 'Does converting PNG to JPG change the image dimensions?',
+        answer: 'No. ConvertOcean keeps the original pixel width and height; only the encoding changes, with any transparent areas flattened onto white. If you need smaller dimensions as well, resize the image first with the Image Resizer and convert the resized result.'
       }
     ]
   },
@@ -307,7 +327,7 @@ const allGuides: GuideSource[] = [
     readTime: '7 min read',
     publishDate: 'July 10, 2026',
     relatedTools: ['excel-to-pdf', 'xls-to-pdf', 'csv-to-pdf', 'split-excel', 'merge-excel'],
-    relatedGuides: ['merge-multiple-pdf-files', 'pdf-to-word-without-losing-formatting', 'csv-to-json'],
+    relatedGuides: ['merge-multiple-pdf-files', 'pdf-to-word-without-losing-formatting', 'xlsx-vs-xls-vs-csv', 'csv-to-json'],
     intro: 'A spreadsheet is an endless grid; a PDF is a fixed page. That mismatch is why columns get cut off, headers stop repeating and number formats come out wrong. Here is how to convert Excel to PDF without losing formatting — and what to change in the sheet first when a workbook is too wide for any page.',
     contentHtml: `
       <h2>The Layout Gap: Sheets vs. Fixed Page Sizes</h2>
@@ -317,7 +337,7 @@ const allGuides: GuideSource[] = [
       <ul>
         <li><strong>Horizontal Spillover:</strong> Wide spreadsheets often split columns across separate sheets of paper, making the table unreadable.</li>
         <li><strong>Font and Gridline Alignments:</strong> Text wrapping can break table rows, causing overlapping columns.</li>
-        <li><strong>Hidden Information:</strong> Comments, formulas, and hidden notes can sometimes render incorrectly or clutter the output PDF.</li>
+        <li><strong>Hidden Information:</strong> Cells that look tidy on screen are not necessarily tidy on paper — a hidden column still takes up width in most converters, and cell comments or notes have no place in a fixed PDF. Formulas are the exception: a PDF shows the value each cell displays, not the formula behind it.</li>
       </ul>
 
       <h2>Scale-to-Fit: The Three Settings That Stop Cut-Offs</h2>
@@ -330,52 +350,86 @@ const allGuides: GuideSource[] = [
       <p>If your table is still too wide after all three — say a 30-column financial export — the honest answer is that no page size can hold it legibly. Split the data instead: hide non-essential columns before exporting, or break the workbook into logical parts with our <a href="/split-excel/">Split Excel tool</a> and convert each part separately.</p>
 
       <h2>Repeating Headers and Page Breaks for Long Tables</h2>
-      <p>A multi-page PDF where only page one shows the column names is painful to read. Two source-file settings fix it:</p>
-      <ul>
-        <li><strong>Print Titles:</strong> In Excel, Page Layout → Print Titles → "Rows to repeat at top" → select your header row. It will now repeat on every PDF page, like a proper report.</li>
-        <li><strong>Manual page breaks:</strong> If a category block or monthly section gets split awkwardly across pages, insert a page break above it (Page Layout → Breaks) so each section starts cleanly.</li>
-      </ul>
+      <p>A multi-page PDF where only page one shows the column names is painful to read. When ConvertOcean builds the PDF, this is handled for you: leave <em>First row is a header</em> ticked and the shaded header row repeats at the top of every page the table flows onto. If you are exporting from Excel itself, set Print Titles (Page Layout → Print Titles → "Rows to repeat at top") because Excel needs to be told; ConvertOcean does not read Excel's print titles, print areas, or manual page breaks — it repeats the header row based on the checkbox and lets each sheet start on its own page.</p>
 
       <h2>Step-by-Step: Converting Excel to PDF Securely on ConvertOcean</h2>
       <p>ConvertOcean parses and renders spreadsheet data locally on your device. Follow these steps for clean conversions:</p>
       <div class="content-card">
-        <h3 style="margin-top: 0;">Step 1: Choose Your Sheet</h3>
-        <p>Go to the <a href="/excel-to-pdf/">Excel to PDF Converter</a>. Drop your XLS, XLSX, or CSV file. The file parses entirely inside sandboxed browser memory.</p>
-        
-        <h3>Step 2: Check Layout Preview</h3>
-        <p>Our renderer maps the spreadsheet columns client-side. Adjust column widths in Excel beforehand to ensure content fits within standard margins.</p>
-        
-        <h3>Step 3: Compile layout parameters</h3>
-        <p>The layout engine outputs to A4 landscape by default for wide tables, ensuring columns fit comfortably on the page.</p>
-        
-        <h3>Step 4: Download PDF</h3>
-        <p>Click "Convert & Download PDF" to save the formatted document directly to your device. No data is sent over the network.</p>
+        <h3 style="margin-top: 0;">Step 1: Choose Your File</h3>
+        <p>Go to the <a href="/excel-to-pdf/">Excel to PDF Converter</a>. Drop your XLS, XLSX, or CSV file (up to 25 MB). The file parses entirely inside sandboxed browser memory; a password-protected workbook cannot be read and must be unlocked first.</p>
+
+        <h3>Step 2: Check the Preview and Options</h3>
+        <p>Every non-empty sheet in the workbook appears as a tab in the preview and is included in the PDF by default. Three checkboxes sit above the preview: <em>First row is a header</em> (on by default), <em>Landscape orientation</em> (on by default), and <em>Include all sheets</em> (on by default). You do not need to set a print area in Excel first: the converter reads the workbook's own column widths and maps them to the table columns. Hidden sheets are included too, so delete any sheet you do not want to share, or untick <em>Include all sheets</em> to export only the sheet you are previewing.</p>
+
+        <h3 style="margin-top: 0;">Step 3: Understand the Page Layout</h3>
+        <p>The converter builds A4 pages with 30-point margins on every side. The first row, when marked as a header, is shaded light grey and bold and repeats at the top of every page the table continues onto. Long cell text wraps inside its column instead of running off the edge, and when the workbook's declared column widths exceed the page width they are scaled down together so the whole sheet fits sideways — nothing is clipped. Rows are never squeezed onto a single page; a long sheet flows onto as many pages as it needs, and each worksheet starts on a fresh page with its name above the table when the workbook has more than one sheet.</p>
+
+        <h3 style="margin-top: 0;">Step 4: Download PDF</h3>
+        <p>Click "Convert & Download PDF" to save the formatted document directly to your device. Every cell prints the value Excel saved for it, never the formula text; comments, notes, images, charts, macros, and conditional formatting do not carry over. The PDF text is real selectable text rather than a screenshot. No data is sent over the network.</p>
+      </div>
+
+      <h2>What Carries Over — and What Does Not</h2>
+      <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+        <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+          <thead>
+            <tr style="background-color: var(--colors-canvas-soft-2);">
+              <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Item</th>
+              <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Behaviour in the converter</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Cell values &amp; number formats</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Uses the displayed value (formatted dates, currency, decimals), not raw serials or formulas</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Column widths</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Read from the workbook and applied; scaled together if wider than the page</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Cell fills</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Background fills are read from the .xlsx styles and repainted, with light text on dark fills</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Sheet structure</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">All sheets with data included by default, hidden sheets too; each starts on a new page</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Not carried over</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Formulas, cell comments/notes, embedded charts and images, conditional formatting, macros, pivot interactivity, Excel print areas and manual page breaks</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Limits</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">.xlsx, .xls, or .csv up to 25 MB; password-protected workbooks must be unlocked first</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <h2>Best Practices for Clean PDF Output</h2>
       <p>Avoid column formatting issues by following these pre-conversion formatting practices in your spreadsheet application:</p>
       <ul>
-        <li><strong>Use Landscape Orientation:</strong> Because tables read horizontally, setting your page orientation to Landscape provides more space for columns.</li>
-        <li><strong>Delete what you do not want converted:</strong> a print area set in Excel does <em>not</em> carry over — the converter reads each sheet's used range, so anything holding a value is included. Delete the helper rows and columns first, or pull the sheet you want out with <a href="/split-excel/">Split Excel</a>.</li>
-        <li><strong>Auto-Fit Column Widths:</strong> Double-click column borders to auto-fit text. This prevents truncated data or overflow boundaries.</li>
+        <li><strong>Use Landscape Orientation:</strong> Because tables read horizontally, the landscape option is on by default and gives about 782 points of usable width against 535 in portrait. For a narrow three- or four-column list, switch landscape off so portrait uses the height better and prints larger text.</li>
+        <li><strong>Delete what you do not want converted:</strong> a print area set in Excel does <em>not</em> carry over — the converter reads each sheet's used range, so anything holding a value is included. Hiding a row or column does not remove it either. Delete the helper rows and columns first, or pull the sheet you want out with <a href="/split-excel/">Split Excel</a>.</li>
+        <li><strong>Auto-Fit Column Widths:</strong> Double-click column borders to auto-fit text. The converter honours the resulting column widths and scales them together to fit the page — a wide label column stays wide next to narrow numeric ones instead of every column being forced to equal width.</li>
       </ul>
 
       <h2>CSV Files: The Special Case</h2>
-      <p>CSV files convert to PDF too, but they behave differently from XLSX: a CSV stores <em>only raw values</em> — no column widths, no bold headers, no cell colors, no number formats. Whatever formatting you see when a spreadsheet app opens the CSV was generated on the fly and is not in the file. So when converting CSV directly, the layout engine applies its own clean default table styling. That is usually fine for data dumps and reports; if you need custom styling (colored headers, currency formats), open the CSV in a spreadsheet first, format it, save as XLSX, and convert that. For plain data-to-document jobs, our dedicated <a href="/csv-to-pdf/">CSV to PDF converter</a> handles the direct route.</p>
+      <p>CSV files convert to PDF too, but they behave differently from XLSX: a CSV stores <em>only raw values</em> — no column widths, no bold headers, no cell colors, no number formats. Whatever formatting you see when a spreadsheet app opens the CSV was generated on the fly and is not in the file. When converting CSV directly, the converter treats every field as text — so leading-zero codes such as <code>0044123456</code> stay exactly as written instead of being turned into numbers — auto-detects the delimiter (comma, semicolon, tab, or pipe), and applies its own clean table styling: the first row is shaded and bold by default, long text wraps, and columns size to their content. That is usually fine for data dumps and reports; if you need custom styling (colored headers, currency formats), open the CSV in a spreadsheet first, format it, save as XLSX, and convert that. For plain data-to-document jobs, our dedicated <a href="/csv-to-pdf/">CSV to PDF converter</a> handles the direct route.</p>
 
       <h2>Multi-Sheet Workbooks: Split or Combine First</h2>
       <p>Two workflow tips for bigger workbooks:</p>
       <ul>
         <li><strong>Only need one sheet as PDF?</strong> Extract it first with the <a href="/split-excel/">Split Excel tool</a>, which breaks a workbook into individual sheet files — then convert just the one you need.</li>
-        <li><strong>Combining monthly reports?</strong> Merge the source workbooks with <a href="/merge-excel/">Merge Excel</a> before converting, so you produce one continuous PDF instead of stitching PDFs afterwards. (If you already have separate PDFs, <a href="/merge-pdf/">Merge PDF</a> joins them.)</li>
+        <li><strong>Combining monthly reports?</strong> Merge the source workbooks with <a href="/merge-excel/">Merge Excel</a> before converting. Each source worksheet is kept as its own tab, so the single PDF has one section per worksheet in tab order instead of separate files to stitch afterwards. (If you already have separate PDFs, <a href="/merge-pdf/">Merge PDF</a> joins them.)</li>
       </ul>
 
       <h2>Troubleshooting Quick Reference</h2>
       <ul>
-        <li><strong>Columns cut off on the right</strong> → switch to landscape + "Fit All Columns on One Page" (see above).</li>
-        <li><strong>Text too small to read</strong> → you used "Fit Sheet on One Page" on a long table; switch to fitting columns only, and let rows flow to more pages.</li>
-        <li><strong>Numbers show as #####</strong> → the column is too narrow in the source sheet; auto-fit the column width before converting.</li>
-        <li><strong>Headers missing after page 1</strong> → set Print Titles → "Rows to repeat at top."</li>
+        <li><strong>Columns cut off on the right</strong> → not in ConvertOcean: it scales columns together whenever the workbook widths exceed the page. If a sheet is so wide that the scaled text is tiny, delete helper columns or split it before converting. For Excel's own export, switch to landscape and "Fit All Columns on One Page."</li>
+        <li><strong>Text too small to read</strong> → you forced a long table onto one page. In ConvertOcean, keep landscape on and delete columns you do not need; in Excel, avoid "Fit Sheet on One Page" and let rows flow to more pages.</li>
+        <li><strong>Numbers show as #####</strong> → this happens in Excel's own rendering when a column is too narrow; auto-fit the column width in the source. ConvertOcean wraps text instead of printing hash marks.</li>
+        <li><strong>Headers missing after page 1</strong> → in ConvertOcean, tick <em>First row is a header</em> (it repeats automatically). In Excel's own export, set Print Titles → "Rows to repeat at top."</li>
         <li><strong>Empty pages at the end</strong> → stray formatting in far-away cells; the converter already drops trailing rows and columns that hold no value, so this is rarer here than in Excel's own export. If it still happens, select the unused columns and rows and delete them. Setting a print area will not help, because it is not read.</li>
       </ul>
 
@@ -391,11 +445,11 @@ const allGuides: GuideSource[] = [
       },
       {
         question: 'Are sheet formulas visible in the generated PDF?',
-        answer: 'No. The conversion engine evaluates the computed value of the cells and renders the resulting text or figures. Your raw formulas remain private.'
+        answer: 'No. The converter prints the value Excel saved for each cell and never the formula text, so the calculation logic stays private. If you change a formula in Excel, re-save the workbook so the stored value is current before converting.'
       },
       {
         question: 'Can I convert CSV text files to PDF using this tool?',
-        answer: 'Yes. CSV files are formatted as tables and converted to PDF using the same client-side spreadsheet layout engine. Note that CSVs carry no formatting of their own, so the converter applies clean default table styling; for custom colors or number formats, save the file as XLSX first.'
+        answer: 'Yes. CSV files are parsed as plain text with automatic delimiter detection (comma, semicolon, tab, or pipe), so leading zeros stay intact, and the first row is treated as a header by default. The converter applies clean default table styling; for custom colors or number formats, save the file as XLSX first.'
       },
       {
         question: 'How do I convert only one worksheet from a multi-sheet workbook?',
@@ -490,7 +544,7 @@ const allGuides: GuideSource[] = [
     readTime: '7 min read',
     publishDate: 'July 8, 2026',
     relatedTools: ['profit-margin-calculator', 'break-even-calculator', 'percentage-calculator', 'sales-tax-calculator', 'invoice-generator'],
-    relatedGuides: ['excel-to-pdf'],
+    relatedGuides: ['how-to-calculate-break-even-point', 'us-sales-tax-by-state'],
     intro: 'Profit margin tells you what share of every sale you actually keep after costs — and it is the single most common number small businesses get wrong. This guide walks through the formula step by step, with worked examples for product and service businesses, and explains the margin-versus-markup trap that leads to underpricing.',
     contentHtml: `
       <h2>What Profit Margin Actually Tells You</h2>
@@ -530,6 +584,48 @@ const allGuides: GuideSource[] = [
         <p style="margin-bottom: 0;">High margins are normal in services — but so are forgotten costs. If this designer ignored the processing fees and ads, they would report a flattering number and misprice their next retainer.</p>
       </div>
 
+      <h2>Gross, Operating and Net Margin on One P&amp;L</h2>
+      <p>The three margins are easiest to understand when you compute them from the same income statement. Suppose a small design studio bills <strong>$120,000</strong> in a year, spends <strong>$48,000</strong> on subcontractors and production costs, <strong>$42,000</strong> on rent, salaries, software and marketing, and <strong>$8,000</strong> on interest and income tax:</p>
+      <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+        <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+          <thead>
+            <tr style="background-color: var(--colors-canvas-soft-2);">
+              <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Line</th>
+              <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Amount</th>
+              <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Margin</th>
+              <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">What it answers</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Revenue</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$120,000</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">—</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Total sales before costs</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Gross profit</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$72,000</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">60.0%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Is the product itself priced well? ($72,000 ÷ $120,000)</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Operating profit</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$30,000</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">25.0%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Does the business cover its running costs? ($30,000 ÷ $120,000)</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Net profit</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$22,000</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">18.3%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">What actually remains after everything? ($22,000 ÷ $120,000)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A business can look excellent at the gross line and still lose money once rent, salaries and acquisition costs are counted. That is why comparing your gross margin with a software company's gross margin says almost nothing about whether either business is healthy — compare the same margin level against the same kind of company.</p>
+
       <h2>Working Backwards: Price from a Target Margin</h2>
       <p>The most practical use of margin math is setting a price. The formula is <strong>not</strong> "cost plus margin percent" — that gives you markup. To hit a true margin target:</p>
       <blockquote>
@@ -545,6 +641,39 @@ const allGuides: GuideSource[] = [
         <li>A <strong>50% margin</strong> requires a <strong>100% markup</strong>.</li>
       </ul>
       <p>The danger is asymmetric: if a supplier tells you "the standard markup in this category is 80%" and you enter 80 into a <em>margin</em> field, you will underprice every unit you sell. When in doubt, compute both — the calculator reports margin and markup side by side for exactly this reason.</p>
+      <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+        <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+          <thead>
+            <tr style="background-color: var(--colors-canvas-soft-2);">
+              <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Target margin</th>
+              <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Markup on cost needed</th>
+              <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Price on a $60 cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">20%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">25.0%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$75.00</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">30%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">42.9%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$85.71</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">40%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">66.7%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$100.00</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">50%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">100.0%</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">$120.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2>What Is a "Good" Profit Margin?</h2>
       <p>Honest answer: it depends heavily on your industry, and any universal number is a rough compass, not a rule. That said, a widely used rule of thumb for <em>net</em> margin in small businesses is that around <strong>10% is typical, 20% is strong, and 5% is thin</strong>. Gross margins vary far more: grocery and hardware retail often run single-digit net margins on enormous volume, restaurants commonly land in the 3–9% range, while software and digital services can carry 70%+ gross margins because each additional sale costs little to deliver. Compare yourself against your own sector — and against your own last quarter — rather than a global average.</p>
@@ -580,6 +709,10 @@ const allGuides: GuideSource[] = [
       {
         question: 'Is profit margin calculated before or after tax?',
         answer: 'Gross and operating margins are calculated before income tax; net profit margin is calculated after all expenses including tax. Whichever you use, be consistent — and if your selling prices include sales tax, GST, or VAT, remove the tax portion first, because that money is collected for the tax authority and was never revenue you keep.'
+      },
+      {
+        question: 'What is the difference between gross, operating, and net profit margin?',
+        answer: 'Gross margin subtracts only the direct cost of goods or services sold. Operating margin also subtracts running expenses such as rent, salaries, software, and marketing. Net margin subtracts everything, including interest and income tax. On $120,000 of revenue with $48,000 of direct costs, $42,000 of operating expenses, and $8,000 of interest and tax, the three margins are 60.0%, 25.0%, and 18.3%.'
       }
     ]
   },
@@ -628,13 +761,16 @@ const allGuides: GuideSource[] = [
         <li><strong>Long numbers lose precision.</strong> JavaScript numbers are 64-bit floats; a 19-digit order ID will be rounded. Keep long identifiers as strings.</li>
         <li><strong>"true" the word vs. true the boolean.</strong> If a column legitimately contains the text "true" (say, a survey answer), boolean coercion changes its meaning.</li>
       </ul>
+      <p>ConvertOcean's parser is deliberately conservative on the two precision traps: a numeric-looking value with a leading zero (<code>02139</code>, <code>0044</code>) or with more than 15 significant digits is kept as a string instead of becoming a JavaScript number, and a <code>true</code>/<code>false</code> cell becomes a real boolean. Plain decimals such as <code>42</code> or <code>-3.5</code> become numbers. ISO dates like <code>2026-07-09</code> are recognised internally, but for JSON output the converter writes the original date string exactly as it appeared in the CSV rather than converting it to a spreadsheet serial number — which is what an API consumer expects.</p>
       <p>The safe workflow: convert, then <em>inspect</em>. Paste the output into our <a href="/json-formatter/">JSON Formatter &amp; Validator</a> — it pretty-prints the structure, validates syntax, and makes a mis-typed column obvious in seconds.</p>
 
       <h2>Delimiters, Quoting, and Regional Gotchas</h2>
       <p>Not every "CSV" uses commas. Spreadsheets in much of Europe export with <strong>semicolons</strong> (because the comma is the decimal separator there), tab-separated files are common in data engineering, and pipes appear in log exports. A good converter auto-detects the delimiter; if your output collapses into one giant column, delimiter mismatch is almost always the cause. Quoting matters equally: values containing the delimiter, double quotes, or line breaks must be wrapped in double quotes, with inner quotes doubled (<code>""</code>). Hand-rolled parsers that just <code>split(",")</code> break on exactly these rows — usually the ones with real-world addresses or names.</p>
+      <p>Regional number formatting is the other trap. In a semicolon-delimited export from Excel in much of Europe, the comma is the decimal mark: <code>12,5</code> means 12.5. ConvertOcean switches its number parsing when the detected delimiter is a semicolon, so <code>12,5</code> becomes <code>12.5</code> and <code>1.234,56</code> becomes <code>1234.56</code>. In a comma-delimited file, a value like <code>1,440</code> is ambiguous — one thousand four hundred forty, or 1.44? — so it stays as text instead of being guessed.</p>
 
       <h2>Nested JSON and Flattening</h2>
-      <p>CSV cannot represent nesting, so the bridge is <strong>dot notation</strong>: a column named <code>user.name</code> can unfold into <code>{ "user": { "name": … } }</code>, and conversely a nested object flattens back into dotted columns when converting JSON to CSV. If you round-trip data both ways, keep column names dot-friendly and avoid keys that themselves contain dots.</p>
+      <p>CSV cannot represent nesting, so the common bridge is <strong>dot notation</strong>. When you convert JSON <em>to</em> CSV, a nested object such as <code>{"user":{"name":"Asha"}}</code> is flattened into a column called <code>user.name</code>. ConvertOcean's <a href="/json-to-csv/">JSON to CSV converter</a> works this way; deeply nested arrays do not flatten cleanly and are the usual reason a round-trip loses shape.</p>
+      <p>In the other direction, ConvertOcean's <a href="/csv-to-json/">CSV to JSON converter</a> keeps column names literal: a header called <code>user.name</code> becomes the single flat key <code>"user.name"</code>, not a nested <code>{"user":{"name":…}}</code> object. That is deliberate — plenty of real headers contain dots for other reasons (<code>first.name</code>, <code>version.2</code>), and silently splitting them would change your keys. If your application needs nested objects, reshape the flat rows with a short script after conversion, and inspect the result in the JSON Formatter first.</p>
 
       <h2>Step-by-Step: Converting CSV to JSON on ConvertOcean</h2>
       <div class="content-card">
@@ -653,7 +789,7 @@ const allGuides: GuideSource[] = [
         <li><strong>Excel's hidden BOM.</strong> "CSV UTF-8" exports from Excel start with an invisible byte-order mark that can glue itself to your first header (<code>ï»¿id</code>). A correct parser strips it; if your first key looks corrupted, this is why.</li>
         <li><strong>Trailing empty rows and columns.</strong> Spreadsheets happily export blank trailing rows, which become useless <code>{}</code> objects. Delete them before converting.</li>
         <li><strong>Inconsistent column counts.</strong> A row with more values than headers means an unquoted delimiter inside a value — fix the quoting at the source.</li>
-        <li><strong>Very large files.</strong> Browser-based conversion holds the data in tab memory. Datasets up to roughly 100,000 rows convert in seconds; for multi-gigabyte exports, use a streaming pipeline instead.</li>
+        <li><strong>Very large files.</strong> Browser-based conversion holds the data in tab memory, and the tool accepts files up to 25 MB. Datasets up to roughly 100,000 rows convert in seconds; for multi-gigabyte exports, use a streaming pipeline instead.</li>
       </ul>
 
       <h2>Privacy: Why Client-Side Conversion Matters for Data Work</h2>
@@ -662,7 +798,7 @@ const allGuides: GuideSource[] = [
     faqs: [
       {
         question: 'Does converting CSV to JSON change my data types?',
-        answer: 'It can. CSV stores everything as text, so converters infer types: numeric-looking values become numbers and true/false become booleans. This is usually what you want, but it strips leading zeros from ZIP codes and can round very long numeric IDs. Always spot-check identifier columns after conversion and keep them as strings if precision matters.'
+        answer: 'It depends on the converter. ConvertOcean infers plain numeric values as numbers and true/false as booleans, but deliberately keeps values with leading zeros (such as ZIP code 02139) and numbers longer than 15 significant digits as strings so they are not stripped or rounded. ISO dates like 2026-07-09 also stay exact strings in the JSON output rather than becoming spreadsheet serial numbers. Always spot-check identifier columns after conversion and cast deliberately at import time if your schema needs something else.'
       },
       {
         question: 'How do I handle commas inside CSV values when converting?',
@@ -670,7 +806,7 @@ const allGuides: GuideSource[] = [
       },
       {
         question: 'Can I convert nested JSON structures to CSV and back?',
-        answer: 'Yes, via flattening: a nested object like {"user":{"name":"Asha"}} becomes a column named user.name, and dot-notation columns unfold back into nested objects. Deeply nested arrays do not round-trip cleanly, so keep structures shallow if you need to edit the data in a spreadsheet.'
+        answer: 'Only in one direction on ConvertOcean. JSON to CSV flattens a nested object like {"user":{"name":"Asha"}} into a column named user.name, but CSV to JSON keeps headers literal: a user.name column becomes a flat key called "user.name" rather than unfolding into nested objects. Deeply nested arrays do not round-trip cleanly either, so keep structures shallow if the data must move between a spreadsheet and code.'
       },
       {
         question: 'Why does my first column header look corrupted after converting an Excel CSV?',
@@ -678,13 +814,13 @@ const allGuides: GuideSource[] = [
       },
       {
         question: 'Is there a file size limit for browser-based CSV to JSON conversion?',
-        answer: 'The practical limit is your device\'s RAM, since the file is processed in browser tab memory. Tabular exports up to roughly 100,000 rows convert in seconds. For multi-gigabyte datasets, a streaming command-line pipeline is the better tool.'
+        answer: 'The tool accepts CSV files up to 25 MB, and the practical limit within that is your device\'s RAM because the whole file is processed in browser tab memory. Tabular exports up to roughly 100,000 rows convert in seconds on a typical machine. For multi-gigabyte datasets, a streaming command-line pipeline is the better tool.'
       }
     ]
   },
   {
     slug: 'how-to-calculate-break-even-point',
-    title: 'How to Calculate Break-Even Point: Formula & Examples | ConvertOcean',
+    title: 'Break-Even Point Formula: How to Calculate It | ConvertOcean',
     description: 'The break-even point formula step by step — contribution margin, a worked café example, target-profit volumes, and the three levers that lower your break-even.',
     h1: 'How to Calculate Break-Even Point (Formula + Examples).',
     readTime: '6 min read',
@@ -716,13 +852,21 @@ const allGuides: GuideSource[] = [
       <blockquote><strong>Required Units = (Fixed Costs + Target Profit) ÷ Contribution Margin</strong></blockquote>
       <p>For the café to bank ₹30,000 a month: (₹60,000 + ₹30,000) ÷ ₹150 = <strong>600 orders</strong>, or about 20 a day. Our <a href="/break-even-calculator/">Break-Even Calculator</a> has a dedicated target-profit mode that computes this instantly — and shows the substituted formula with every result.</p>
 
+      <h2>Working Backwards: Required Price for a Sales Target</h2>
+      <p>Sometimes the volume is the constraint — you know roughly how many jobs or units you can sell, and need the minimum price that covers costs. Rearrange the formula around price:</p>
+      <blockquote><strong>Required Price = Variable Cost per Unit + (Fixed Costs ÷ Expected Units)</strong></blockquote>
+      <p>If the café expects 300 orders a month, its fixed costs need ₹60,000 ÷ 300 = ₹200 of contribution per order. Adding the ₹100 variable cost gives a minimum break-even price of <strong>₹300 per order</strong>. Any price above that produces profit; below it, 300 orders will not cover the rent. The third mode of the <a href="/break-even-calculator/">calculator</a> solves this for you.</p>
+
+      <h2>Applying It to a Service Business</h2>
+      <p>The same formula works when the "unit" is a project rather than a product. Suppose a two-person design studio has <strong>$8,000</strong> a month in fixed costs (salaries, software, insurance, electricity), bills <strong>$2,500</strong> per project, and spends <strong>$700</strong> per project on a freelance subcontractor and stock assets. Contribution per project is $2,500 − $700 = <strong>$1,800</strong>. Break-even is $8,000 ÷ $1,800 = 4.44, rounded up to <strong>5 projects</strong> a month — about one a week. Adding a $2,000 monthly profit target gives ($8,000 + $2,000) ÷ $1,800 = 5.56, so <strong>6 projects</strong> are needed. Service businesses often forget the per-project delivery cost: without the $700 subcontractor, the studio would think 4 projects cover its overheads and miss the true break-even by a full project.</p>
+
       <h2>Three Levers When Break-Even Is Too High</h2>
       <ul>
         <li><strong>Raise the price.</strong> The most powerful lever, because every rupee of price increase flows straight into contribution margin. Moving the café's average order to ₹275 cuts break-even from 400 to 343 orders — a 14% reduction from a 10% price rise.</li>
         <li><strong>Cut variable cost per unit.</strong> Cheaper packaging or better supplier terms work the same way: ₹10 saved per order drops break-even to 375.</li>
         <li><strong>Cut fixed costs.</strong> The linear lever — 10% off the rent bill is 10% off the break-even volume. Powerful, but usually the hardest to move quickly.</li>
       </ul>
-      <p>Because contribution margin sits in the denominator, small per-unit changes move the answer dramatically — which is why testing scenarios in the calculator beats guessing.</p>
+      <p>Because contribution margin sits in the denominator, small per-unit changes move the answer dramatically — which is why testing scenarios in the calculator beats guessing. Tax matters here too: if your selling price includes sales tax, GST, or VAT, use the pre-tax amount as your price, because the tax portion is collected for the tax authority. Our <a href="/sales-tax-calculator/">Sales Tax Calculator</a> can back it out, and the <a href="/guides/us-sales-tax-by-state/">US sales tax guide</a> lists combined rates by state.</p>
 
       <h2>Break-Even and Margin Work Together</h2>
       <p>Contribution margin per unit is the same arithmetic as gross profit per sale, so this guide pairs naturally with <a href="/guides/how-to-calculate-profit-margin/">how to calculate profit margin</a>: margin math sets your price, break-even math tells you whether the volume that price can attract will keep the lights on. Track month-over-month changes with the <a href="/percentage-calculator/">Percentage Calculator</a>, and when sales start flowing, bill them cleanly with the <a href="/invoice-generator/">Invoice Generator</a>. Like every ConvertOcean tool, the calculators run entirely in your browser — cost structures and margins are never uploaded.</p>
@@ -747,6 +891,10 @@ const allGuides: GuideSource[] = [
       {
         question: 'Is break-even analysis accurate for service businesses?',
         answer: 'Yes — treat a billable project, client, or hour as the "unit." Monthly overheads are the fixed costs, delivery costs per engagement are the variable costs, and your typical fee is the price. The formula is unchanged.'
+      },
+      {
+        question: 'How do I calculate the minimum price I need to charge?',
+        answer: 'Required Price = Variable Cost per Unit + (Fixed Costs ÷ Expected Units). For example, with $5,000 of fixed costs, $14 variable cost per unit, and 250 expected sales, the required contribution is $20 per unit and the minimum break-even price is $34.00.'
       }
     ]
   },
@@ -774,17 +922,26 @@ const allGuides: GuideSource[] = [
       <p>Quality lost at capture cannot be recovered later. Shoot against a plain, light background in even lighting, hold the camera square-on (not tilted), and fill the frame with the subject — face for photos, ink on white paper for signatures. Crop away excess background before resizing so the subject stays large within the final small image.</p>
 
       <h2>Step 2: Resize to the Exact Pixels</h2>
-      <p>Open the <a href="/image-resizer/">Image Resizer</a>, load your photo, and use <em>Resize by Dimensions</em>. Enter the portal's exact width and height — the 200×230 and 140×60 presets cover the most common requirements. Turn the aspect-ratio lock <em>off</em> when a form demands exact dimensions that differ from your photo's natural proportions, and re-crop first if the result looks stretched.</p>
+      <p>Open the <a href="/image-resizer/">Image Resizer</a>, load your photo, and use <em>Resize by Dimensions</em>. The resizer accepts JPG, JPEG, PNG, and WebP inputs up to 15 MB. Click a preset — <strong>Form Photo 200×230</strong> or <strong>Signature 140×60</strong> — to fill both fields exactly; selecting a preset also turns the aspect-ratio lock off so the result is not forced back to the photo's original proportions. For a custom requirement, type the portal's exact width and height (1–10000 px are allowed). Leave <em>Lock ratio</em> on only when the form asks for a maximum width or height rather than exact dimensions; with it on, editing one field recalculates the other. The output format menu opens on your source's format — JPEG stays JPG/JPEG, PNG stays PNG (keeping transparency), WebP stays WebP — and you can switch it freely; JPG is the smallest choice for photos. The quality slider (30–100, default 90) applies to JPG, JPEG and WebP; PNG is lossless and hides the slider. Click <strong>Resize Image</strong>, check the Result line, then download — the file is saved as <code>your-photo-resized.jpg</code> (or the matching extension).</p>
 
       <h2>Step 3: Compress to the KB Limit</h2>
-      <p>Switch to <em>Compress to File Size</em>, enter the cap (say 20 KB), and the tool re-encodes to the highest quality that fits under it. Two behaviors to understand:</p>
+      <p>Switch to <em>Compress to File Size</em>, use a preset (10, 20, 50, 100, or 200 KB) or type the cap (minimum 2 KB), and the tool re-encodes to fit. Choosing this mode automatically switches a PNG output to JPG, because PNG has no quality dial and cannot be aimed at a byte target. The compress mode works in this order: it first tries maximum quality (98%) at the original dimensions. If that already fits under the cap, the result comes back smaller than the target at full resolution. If not, it binary-searches JPEG quality at the current size, and only shrinks the pixel dimensions if even minimum quality still overshoots. Two behaviors to understand:</p>
       <ul>
-        <li>If your image is already smaller than the cap at maximum quality, the result will be <em>well under</em> the target — that is success, not failure. Forms only check that you are under the limit.</li>
-        <li>If the form specifies a <em>minimum</em> size and your file is below it, go back to dimensions mode and increase the pixel size — more pixels legitimately means more kilobytes.</li>
+        <li>If your image is already smaller than the cap at maximum quality, the result will be <em>well under</em> the target — that is success, not failure. Forms only check that you are under the limit. The tool says so in the Result panel.</li>
+        <li>If the form also demands exact minimum pixel dimensions and the compress mode had to downscale to hit the KB cap, check the Result dimensions. Raising the KB target slightly or starting from a larger, sharper source usually lets it fit at the required pixel size. If the form specifies a <em>minimum</em> file size and your file is below it, go back to dimensions mode and increase the pixel size — more pixels legitimately means more kilobytes.</li>
       </ul>
 
       <h2>Step 4: Get the Extension Right</h2>
-      <p>Strict validators sometimes whitelist one literal spelling — accepting <code>.jpeg</code> but rejecting <code>.jpg</code>, or the reverse. The formats are identical; only the extension differs. Our <a href="/jpeg-to-jpg/">JPEG to JPG</a> tool works in both directions and produces a cleanly re-encoded file with the exact extension the form demands. If your source is a PNG screenshot or scan, convert it with <a href="/png-to-jpg/">PNG to JPG</a> first — JPG compresses photos far smaller.</p>
+      <p>Strict validators sometimes whitelist one literal spelling — accepting <code>.jpeg</code> but rejecting <code>.jpg</code>, or the reverse. The formats are identical; only the extension differs. Our <a href="/jpeg-to-jpg/">JPEG to JPG</a> tool works in both directions: a <code>.jpeg</code> input downloads as <code>.jpg</code>, and a <code>.jpg</code> input downloads as <code>.jpeg</code>. Use it when your file's extension is the wrong one — if the file already has the extension the form demands, no conversion is needed. If your source is a PNG screenshot or scan, convert it with <a href="/png-to-jpg/">PNG to JPG</a> first (transparent areas are flattened onto white) — JPG compresses photos far smaller. Both directions re-encode the image at high JPEG quality, so avoid converting the same photo back and forth repeatedly. The Image Resizer can also output JPEG directly by choosing the JPEG option in its format menu, saving a separate step.</p>
+
+      <h2>A Worked Example: Exam Photo at 200×230 px and 20 KB</h2>
+      <ol>
+        <li>Open the <a href="/image-resizer/">Image Resizer</a> and load a recent phone photo with a plain background.</li>
+        <li>Stay in <em>Resize by Dimensions</em>, click <strong>Form Photo 200×230</strong>, and check the output format says JPG.</li>
+        <li>Click <strong>Resize Image</strong>. If the Result shows 200×230 px and ≤ 20 KB, download and you are done.</li>
+        <li>If it is still above 20 KB, switch to <em>Compress to File Size</em>, click the <strong>20 KB</strong> preset, and click <strong>Resize Image</strong> again. Read the Result dimensions: if they are still at least the form's minimum, download. If compression shrank them too far, retake the photo with less background clutter or raise the KB target within the form's allowed range.</li>
+        <li>Rename is not needed — the download keeps your base name plus <code>-resized</code>. Double-check the portal accepts <code>.jpg</code> before you choose the file in its form.</li>
+      </ol>
 
       <h2>Troubleshooting Rejections</h2>
       <ul>
@@ -815,6 +972,14 @@ const allGuides: GuideSource[] = [
       {
         question: 'Is it safe to upload my photo and signature to a resizing website?',
         answer: 'Only if the site processes images locally. ConvertOcean\'s resizer runs entirely in your browser — the photo never reaches a server — which matters for signatures and ID photos that could otherwise sit in an unknown server\'s storage.'
+      },
+      {
+        question: 'Which output format should I pick for a form, JPG or PNG?',
+        answer: 'Choose JPG (or JPEG if the form insists on that exact extension) for photographs and scanned signatures: it is far smaller and hits KB targets easily. PNG is lossless and better only when the form explicitly asks for PNG or when the source is a sharp graphic; note that Compress to File Size automatically switches PNG to JPG because PNG cannot be aimed at a byte cap.'
+      },
+      {
+        question: 'Why did my resized image become 600×400 when I asked for 200×230?',
+        answer: 'The aspect-ratio lock was on, so changing one field recalculated the other to preserve the photo\'s proportions. Click the Form Photo 200×230 preset or switch Lock ratio off, then enter the exact width and height the portal requires.'
       }
     ]
   },
@@ -933,7 +1098,7 @@ const allGuides: GuideSource[] = [
   },
   {
     slug: 'merge-split-word-powerpoint-text',
-    title: 'How to Merge & Split Word, PowerPoint, and TXT Files | ConvertOcean',
+    title: 'How to Merge & Split Word, PowerPoint and TXT Files | ConvertOcean',
     description: 'Combine chapters into one Word document, build a team slide deck, split by headings or ranges, and merge logs — cleanly, locally, without copy-paste damage.',
     h1: 'How to Merge and Split Word, PowerPoint, and Text Files.',
     readTime: '6 min read',
@@ -951,7 +1116,7 @@ const allGuides: GuideSource[] = [
       <p>The reverse workflow is the master-deck pattern: keep one canonical 80-slide deck, then extract tailored subsets — "1-5, 12, 30-34" — with <a href="/split-pptx/">Split PPTX</a> for each client or occasion. Extraction copies slides at original quality with speaker notes intact, and the master stays untouched.</p>
 
       <h2>Text Files: Logs, Chapters, and Context Packs</h2>
-      <p>Text concatenation looks trivial but has real craft in the separators. <a href="/merge-txt/">Merge TXT</a> can insert each file's name as a header line — essential provenance when combining a night of rotated server logs into one searchable file, or packing source files into a single block of context for an AI assistant. A distinctive separator also makes the merge reversible: <a href="/split-txt/">Split TXT</a> cuts on any text or regex marker, so a combined log splits back into per-day files at every date boundary, and a giant export breaks into chunks that editors and upload forms accept.</p>
+      <p>Text concatenation looks trivial but has real craft in the separators. <a href="/merge-txt/">Merge TXT</a> accepts .txt, .md, .log, .csv, .xml, and .json files up to 5 MB each, and can insert each file's name as a header line — essential provenance when combining a night of rotated server logs into one searchable file, or packing source files into a single block of context for an AI assistant. Choose single newline, double newline, no separator, or a custom marker between files; source-code files with other extensions need renaming to .txt first. A distinctive separator also makes the merge reversible: <a href="/split-txt/">Split TXT</a> cuts on a literal text marker (not a regular expression), so a combined log splits back into per-day files at every consistent date prefix or separator line, and a giant export breaks into chunks that editors and upload forms accept.</p>
 
       <h2>After Assembly: Freeze and Ship</h2>
       <p>Merged documents are working copies; what you distribute should be fixed. A finished manuscript or combined deck ships best as PDF — layout locked, accidental edits impossible — via <a href="/word-to-pdf/">Word to PDF</a> or <a href="/pptx-to-pdf/">PPTX to PDF</a>, and multi-file packages combine with the tools in our <a href="/guides/merge-multiple-pdf-files/">PDF merging guide</a>. If material comes back to you <em>as</em> PDF and needs editing again, the <a href="/guides/pdf-to-word-without-losing-formatting/">PDF to Word guide</a> covers that trip. All merge and split operations here run in your browser's memory — manuscripts, strategy decks, and production logs never upload anywhere.</p>
@@ -971,7 +1136,7 @@ const allGuides: GuideSource[] = [
       },
       {
         question: 'How do I combine many log files and split them back later?',
-        answer: 'Merge with filename headers or a distinctive separator between files, which preserves provenance and gives you a marker to split on later. A regex-capable splitter can also cut on content boundaries directly — for example at every date line, yielding one file per day.'
+        answer: 'Merge with filename headers or a distinctive separator between files, which preserves provenance and gives you a marker to split on later. Split TXT matches its delimiter as literal text rather than a regular expression, so to cut one file per day, first make every day boundary carry the same exact prefix (for example "=== DAY: ") and split on that string.'
       },
       {
         question: 'Are my documents uploaded when merging or splitting them?',

@@ -525,7 +525,7 @@ const rawTools: ToolData[] = [
   {
     slug: 'percentage-calculator',
     name: 'Percentage Calculator',
-    title: 'Percentage Calculator - Increase, Decrease & Difference | ConvertOcean',
+    title: 'Percentage Calculator - Increase, Decrease, Difference | ConvertOcean',
     description: 'Calculate percentages, percentage increase, decrease and difference online. Free percentage calculator with step-by-step formulas. 100% private.',
     headline: 'Percentage Calculator.',
     subtitle: 'Calculate percentages, percentage change, increase, decrease, and differences with step-by-step formula breakdowns.',
@@ -1230,7 +1230,7 @@ const rawTools: ToolData[] = [
   {
     slug: 'json-formatter',
     name: 'JSON Formatter',
-    title: 'JSON Formatter & Validator Online - Free & Private | ConvertOcean',
+    title: 'JSON Formatter & Validator - Free & Private | ConvertOcean',
     description: 'Format, validate and minify JSON in your browser: syntax highlighting, error detection with line numbers, key count and nesting depth. 100% client-side.',
     headline: 'JSON Formatter.',
     subtitle: 'Paste raw or minified JSON to instantly format it with syntax highlighting, validate it, detect errors with exact line numbers, and toggle minified output — all offline in your browser.',
@@ -1294,7 +1294,7 @@ const rawTools: ToolData[] = [
   {
     slug: 'jpeg-to-jpg',
     name: 'JPEG to JPG',
-    title: 'Convert JPEG to JPG (and JPG to JPEG) - Free & Private | ConvertOcean',
+    title: 'Convert JPEG to JPG or JPG to JPEG Free | ConvertOcean',
     description: 'Convert JPEG to JPG, or JPG to JPEG, in your browser. Same image format, the other extension, for upload forms that insist on one. Nothing leaves your device.',
     headline: 'JPEG to JPG.',
     subtitle: 'Choose a .jpeg to get a .jpg, or a .jpg to get a .jpeg — for upload forms and software that only accept one spelling.',

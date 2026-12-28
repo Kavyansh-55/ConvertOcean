@@ -696,7 +696,7 @@ const ptToolsBatch2: PtTool[] = [
     en: 'pdf-to-jpg',
     slug: 'pdf-para-jpg',
     name: 'PDF para JPG',
-    title: 'Converter PDF para JPG Online Grátis — Sem Enviar o Arquivo | ConvertOcean',
+    title: 'Converter PDF para JPG Grátis - Sem Enviar o Arquivo | ConvertOcean',
     description: 'Transforme cada página de um PDF em imagem JPG ou PNG direto no navegador, em 96, 150 ou 300 DPI. Várias páginas baixam num ZIP. O PDF não sai do seu dispositivo.',
     headline: 'PDF para JPG.',
     subtitle: 'Transforme cada página de um PDF em imagem JPG ou PNG, na resolução que você escolher, sem que o arquivo saia do seu dispositivo.',

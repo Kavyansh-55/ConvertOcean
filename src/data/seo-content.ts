@@ -30,19 +30,40 @@ export const seoContentMap: Record<string, SEOData> = {
     ]
   },
   'json-formatter': {
-    title: 'JSON Formatter & Validator Online - Free & Private | ConvertOcean',
+    title: 'JSON Formatter & Validator - Free & Private | ConvertOcean',
     description: 'Format, validate and minify JSON in your browser: syntax highlighting, error detection with line numbers, key count and nesting depth. 100% client-side.',
     content: `
 <div class="content-card">
   <h2>Format, Validate, and Debug JSON Without Leaving Your Browser.</h2>
   <p>JSON that machines exchange is rarely fit for humans to read — API responses arrive minified into a single endless line, and one missing comma somewhere inside can break an entire integration. A JSON formatter does three jobs at once: it pretty-prints the structure with indentation and syntax highlighting so you can actually see the hierarchy, validates the syntax, and pinpoints exactly where any error lives.</p>
-  <p>Because the tool wraps the browser's native <code>JSON.parse()</code> engine, validation follows the exact same rules your JavaScript application will apply — if it passes here, it parses in production.</p>
+  <p>ConvertOcean formats and validates as you type (after a short pause), with a status badge that reads VALID or INVALID, a <strong>Format</strong> button for an immediate check, and <strong>Paste</strong>, <strong>Copy</strong> and <strong>Download</strong> buttons around the editor. Output is indented with two spaces and colour-coded by token type: keys, strings, numbers, booleans and null.</p>
+  <p>Validation uses the browser's own <code>JSON.parse()</code> engine as the source of truth — the exact same rules your JavaScript application will apply, so if it passes here, it parses in production. For <em>where</em> an error is, the tool runs its own scanner instead of trusting the browser's message, because browser error text varies and sometimes gives no position at all.</p>
 
   <h3>Find the Exact Error Fast.</h3>
-  <p>When parsing fails, the tool reports the error message with the approximate line and column, which turns "invalid JSON" from a guessing game into a one-second fix. The usual suspects, in order of frequency: a trailing comma after the last item, single quotes instead of double quotes, an unquoted property name, and a missing bracket or brace at the end of a hand-edited file. JSON is stricter than JavaScript object syntax — all four are legal in JS code and illegal in JSON.</p>
+  <p>When parsing fails, the panel shows a plain-English reason, the line and column, and a short excerpt of the offending line with a caret pointing at the character. The usual suspects, in order of frequency, each get a specific message rather than a generic failure:</p>
+  <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+      <thead>
+        <tr style="background-color: var(--colors-canvas-soft-2);">
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">What you pasted</th>
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">What the tool tells you</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>{"a": 1,}</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Trailing comma — JSON does not allow a comma after the last property</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>{'a': 1}</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">JSON strings must use double quotes, not single quotes</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>{"a": 1} // note</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">JSON does not allow comments</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>“a”</code> pasted from Word</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Curly smart quotes detected — JSON needs straight double quotes</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>{a: 1}</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Property names must be in double quotes</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>{"a": NaN}</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">NaN is not a valid JSON value — use null or a string</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>{"a": 01}</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Numbers cannot have a leading zero — write 1 or quote it as a string</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>JSON is stricter than JavaScript object syntax — several of the cases above are legal in a JS file and illegal in JSON. An unclosed string, a missing bracket or brace at the end of a hand-edited file, and an HTML error page pasted instead of an API response are reported at the point the scan stops.</p>
 
   <h3>Beautify for Reading, Minify for Shipping.</h3>
-  <p>Formatted output uses consistent indentation for reviewing, diffing, and committing configuration files. The minify toggle strips every unnecessary character back out — useful when the JSON is a payload where bytes matter, or a config value that must live on a single line. Alongside the output, the tool reports total key count (including nested keys), maximum nesting depth, and formatted size — a quick way to spot a bloated API response or an accidentally deep structure.</p>
+  <p>Formatted output uses two-space indentation for reviewing, diffing, and committing configuration files. Toggle <strong>Minify</strong> in the output panel and the tool re-renders the same object as a single line with every unnecessary space removed — useful when the JSON is a payload where bytes matter, or a config value that must live on one line. Toggle it back to return to the indented view. Alongside the output, three metrics update live: total key count (including nested keys), maximum nesting depth, and output size in bytes or kilobytes. Watch the key count against file size to spot a bloated API response, or the depth number to catch an accidentally recursive structure.</p>
 
   <h3>Where It Fits in a Developer Workflow.</h3>
   <ul>
@@ -50,16 +71,18 @@ export const seoContentMap: Record<string, SEOData> = {
     <li><strong>Inspecting webhooks:</strong> make event payloads readable before writing the handler.</li>
     <li><strong>Editing config files:</strong> validate package or app configuration after hand edits, before they break a build.</li>
     <li><strong>Preparing fixtures:</strong> clean up test data so diffs stay reviewable.</li>
+    <li><strong>Checking converted data:</strong> read the output of <a href="/csv-to-json/">CSV to JSON</a> or <a href="/xml-to-json/">XML to JSON</a> here first — a mis-typed column or flattened key shows up immediately.</li>
   </ul>
-  <p>Working between formats? Convert spreadsheet exports with <a href="/csv-to-json/">CSV to JSON</a>, flatten API data for analysts with <a href="/json-to-csv/">JSON to CSV</a>, or migrate legacy payloads with <a href="/xml-to-json/">XML to JSON</a>. Everything runs client-side: pasted payloads — often full of tokens, emails, and customer records — are never transmitted, logged, or stored.</p>
+  <p>Working between formats? Convert spreadsheet exports with <a href="/csv-to-json/">CSV to JSON</a>, flatten API data for analysts with <a href="/json-to-csv/">JSON to CSV</a>, or migrate legacy payloads with <a href="/xml-to-json/">XML to JSON</a>. For a deeper look at the error messages and how to fix each one, read <a href="/guides/json-syntax-errors/">common JSON syntax errors and how to fix them</a>. Everything runs client-side: pasted payloads — often full of tokens, emails, and customer records — are never transmitted, logged, or stored.</p>
 </div>
     `,
     faqs: [
       { question: 'Is my JSON data sent to a server?', answer: 'No. JSON formatting and validation is performed entirely in your browser using client-side JavaScript. Your data never leaves your device — there are no server uploads, no logs, and no data storage.' },
-      { question: 'How does the JSON validator work?', answer: 'The tool uses the native browser JSON.parse() function to validate your input in real time. If your JSON is malformed, it reports the exact error message along with the approximate line number and column position where the error occurs.' },
-      { question: 'Can I minify JSON with this tool?', answer: 'Yes. Toggle the "Minify" switch in the output panel to convert the pretty-printed JSON into a single-line minified string. Toggle it back to return to indented formatting.' },
-      { question: 'What metadata does the tool show?', answer: 'The output panel shows three metrics: total key count (including nested keys), maximum nesting depth, and the size of the formatted JSON in bytes or kilobytes.' },
-      { question: 'Does it work offline?', answer: 'Yes. Once the tool page is loaded in your browser, the JSON formatter works completely offline. No network connection is required for formatting, validation, or download.' }
+      { question: 'How does the JSON validator work?', answer: 'The browser’s native JSON.parse() decides whether the document is valid, following exactly the rules your JavaScript application will apply. To locate an error, the tool scans the text itself and reports the reason, line, column and a caret under the offending character — browser error messages alone vary between engines and sometimes give no position at all.' },
+      { question: 'How many spaces does the formatter indent with?', answer: 'Two spaces per nesting level, the standard JSON.stringify(value, null, 2) indentation. The formatting is fixed; the Minify toggle switches the output to a single line with no indentation.' },
+      { question: 'Can I minify JSON with this tool?', answer: 'Yes. Toggle the "Minify" switch in the output panel to convert the pretty-printed JSON into a single-line minified string. Toggle it back to return to indented formatting. Copy and Download both respect whichever mode is active.' },
+      { question: 'What metadata does the tool show?', answer: 'The output panel shows three metrics: total key count (including nested keys), maximum nesting depth, and the size of the current output (formatted or minified) in bytes or kilobytes.' },
+      { question: 'Does it work offline?', answer: 'Yes. Once the tool page is loaded in your browser, the JSON formatter works completely offline. No network connection is required for formatting, validation, copy, or download.' }
     ]
   },
   'excel-to-pdf': {
@@ -72,7 +95,10 @@ export const seoContentMap: Record<string, SEOData> = {
   <p>ConvertOcean parses Excel cells and compiles a standard PDF layout completely client-side. The formulas, grid lines, and alignments are evaluated and rendered locally. Your financial figures and confidential business numbers are kept safe on your machine.</p>
 
   <h3>What Converts — and What Gets Left Behind.</h3>
-  <p>The converter prints the <em>calculated value</em> of every cell, not the formula behind it. A cell showing <code>=SUM(B2:B14)</code> exports as the total figure, which means you can send a client a price sheet without exposing the pricing logic that produced it. Cell text, number formatting, column widths, and grid alignment carry over; macros, pivot-table interactivity, and conditional-formatting rules do not, because PDF is a static page format with no calculation engine.</p>
+  <p>The converter prints the <em>calculated value</em> of every cell, not the formula behind it. A cell showing <code>=SUM(B2:B14)</code> exports as the total figure, which means you can send a client a price sheet without exposing the pricing logic that produced it. Cell text, number formatting, column widths, cell background fills, and grid alignment carry over; macros, pivot-table interactivity, embedded charts and images, and conditional-formatting rules do not, because PDF is a static page format with no calculation engine. Comments and notes are not printed either. Hidden rows, columns and sheets are a separate case: they still exist in the workbook, so they are included unless you delete them or untick <em>Include all sheets</em> — the same honesty applies to Excel's own print areas, which the converter does not read.</p>
+
+  <h3>How a Worksheet Becomes Pages.</h3>
+  <p>Drop an .xlsx, .xls or .csv file (up to 25 MB) and every non-empty sheet appears as a preview tab. Three options sit above the preview: <em>First row is a header</em> (on by default — the first row becomes a bold, shaded header that repeats at the top of every page the table continues onto), <em>Landscape orientation</em> (on by default), and <em>Include all sheets</em> (on by default). Each sheet starts on a new A4 page with 30-point margins; when a workbook contains more than one sheet, the sheet name prints above each table. Long cell text wraps within its column, columns size from the workbook's declared widths and scale down together if the total exceeds the page width, and a long sheet simply flows onto more pages instead of being squashed. The text in the PDF is real selectable text, not an image of the sheet.</p>
 
   <h3>Handling Wide Spreadsheets.</h3>
   <p>The single most common Excel-to-PDF complaint is columns falling off the right edge of the page. That does not happen here: the converter reads the workbook's own column widths and, when their total is wider than the page, scales every column down together so the whole sheet fits. Landscape is on by default, and long cell text wraps rather than running off the edge. The real trade is legibility — a 40-column sheet still fits, but small. Two things that genuinely help: delete the helper columns rather than hiding them, because a hidden column is still a column and comes through like any other, and split a very wide workbook with <a href="/split-excel/">Split Excel</a> first. For the full walkthrough — scale-to-fit, repeating header rows, and what does not carry across — see our guide on <a href="/guides/excel-to-pdf/">converting Excel to PDF without losing formatting</a>.</p>
@@ -105,7 +131,7 @@ export const seoContentMap: Record<string, SEOData> = {
   <p>ConvertOcean parses CSV text structures, maps the first line headers as key names, and serializes the data rows into a structured JSON array. This parsing compiles locally inside your browser memory cache.</p>
 
   <h3>How the Mapping Works.</h3>
-  <p>The first row of your file becomes the property names: a CSV with headers <code>id,name,email</code> produces objects shaped like <code>{"id": "104", "name": "Priya", "email": "..."}</code>, one per data row, collected into a single array. The parser auto-detects the delimiter — comma, semicolon, tab, or pipe — so European-style semicolon exports and TSV files convert without any settings. Quoted fields containing commas or line breaks are handled per the CSV specification rather than naively split.</p>
+  <p>The first row of your file becomes the property names: a CSV with headers <code>id,name,email</code> produces objects shaped like <code>{"id": 104, "name": "Priya", "email": "priya@example.com"}</code>, one per data row, collected into a single array. Values are typed by conservative rules: plain decimals become JSON numbers, <code>true</code>/<code>false</code> become booleans, while values with a leading zero (ZIP codes, phone numbers) and numbers longer than 15 significant digits stay strings so they are not stripped or rounded. ISO dates such as <code>2026-07-09</code> are written to the JSON output as the exact string you wrote. The parser strips a UTF-8 BOM, handles RFC 4180 quoting (commas, quotes and line breaks inside quoted fields), and auto-detects comma, semicolon, tab, or pipe from the first line. In a semicolon-delimited European export, comma decimals are understood too: <code>12,5</code> becomes <code>12.5</code>.</p>
 
   <h3>Where Developers Use This.</h3>
   <ul>
@@ -116,13 +142,14 @@ export const seoContentMap: Record<string, SEOData> = {
   </ul>
 
   <h3>Things to Check Before Converting.</h3>
-  <p>Two CSV quirks cause most conversion surprises. First, files exported from Excel sometimes begin with an invisible byte-order mark (BOM) that can attach itself to the first header name — our parser strips it automatically. Second, CSV has no types: every value arrives as text, so <code>"42"</code> stays a string in the output. If your pipeline needs real numbers or booleans, cast them at import time. For a deeper treatment — including nested structures and command-line alternatives — read the <a href="/guides/csv-to-json/">CSV to JSON developer guide</a>, and use the <a href="/json-formatter/">JSON Formatter</a> to validate the output. Need the reverse direction? Use <a href="/json-to-csv/">JSON to CSV</a>, or convert Excel workbooks straight to JSON with <a href="/xlsx-to-json/">XLSX to JSON</a>.</p>
+  <p>Three CSV quirks cause most conversion surprises. First, files exported from Excel as "CSV UTF-8" begin with an invisible byte-order mark (BOM) that can attach itself to the first header name — this parser strips it automatically. Second, CSV has no types, so the converter must infer them: numeric-looking values become numbers and <code>true</code>/<code>false</code> become booleans, but leading-zero codes (<code>02139</code>) and long IDs stay text, and ISO dates keep their original form. If your schema needs a different type, cast deliberately at import time and spot-check identifier columns. Third, headers are literal: a column named <code>user.name</code> stays the flat key <code>"user.name"</code> rather than unfolding into a nested object — nesting only happens in the reverse direction with <a href="/json-to-csv/">JSON to CSV</a>. For a deeper treatment — including type coercion, regional delimiters and nesting caveats — read the <a href="/guides/csv-to-json/">CSV to JSON developer guide</a>, and use the <a href="/json-formatter/">JSON Formatter</a> to validate the output. Convert Excel workbooks straight to JSON with <a href="/xlsx-to-json/">XLSX to JSON</a>.</p>
 </div>
     `,
     faqs: [
-      { question: "How are CSV headers converted to JSON keys?", answer: "The parser reads the first row of your CSV file as keys, and converts every subsequent row into a key-value object nested in a JSON array." },
-      { question: "Does the converter support custom delimiters like semicolons?", answer: "Yes. The parser auto-detects standard delimiters, including commas, semicolons, tabs, and pipes." },
-      { question: "Is there a row count limit for CSV to JSON conversion?", answer: "There is no row limit, only a 25 MB file-size limit. Because the file is parsed on your own device, a very large CSV takes longer on a slower phone or laptop than on a fast desktop." }
+      { question: "How are CSV headers converted to JSON keys?", answer: "The parser reads the first row of your CSV file as keys, and converts every subsequent row into a key-value object in a JSON array. Column names are kept literally, including dots and spaces — a header like user.name becomes the flat key \"user.name\" rather than a nested object." },
+      { question: "Does the converter support custom delimiters like semicolons?", answer: "Yes. The parser auto-detects comma, semicolon, tab, or pipe from the first line, and treats comma decimals as decimal points when a semicolon delimiter is detected." },
+      { question: "Are numbers and booleans converted to JSON types?", answer: "Plain numbers become JSON numbers and true/false become booleans. Values with a leading zero (such as ZIP code 02139) and numbers longer than 15 significant digits stay strings to avoid losing digits, and ISO dates like 2026-07-09 remain exact date strings." },
+      { question: "Is there a row count limit for CSV to JSON conversion?", answer: "There is no row limit, and the input file is capped at 25 MB. Because parsing runs entirely on your own device, very large files take longer on a slower phone or laptop; exports up to roughly 100,000 rows are comfortable in a browser tab." }
     ]
   },
   'json-to-csv': {
@@ -205,14 +232,35 @@ export const seoContentMap: Record<string, SEOData> = {
     <li><strong>Archiving:</strong> XLSX preserves typing metadata that a re-imported CSV would have to guess at again.</li>
   </ul>
 
-  <h3>Practical Notes.</h3>
-  <p>The converter auto-detects your delimiter (comma, semicolon, tab, or pipe), reads UTF-8 so international characters survive, and writes strings, numbers, and booleans into appropriately typed cells. As with every ConvertOcean tool, compilation happens in browser memory — sales exports and subscriber lists are never uploaded. Going the other direction for a database import? That is <a href="/xlsx-to-csv/">XLSX to CSV</a>. Starting from API data instead of a CSV file? <a href="/json-to-xlsx/">JSON to XLSX</a> builds the workbook straight from JSON.</p>
+  <h3>How Each CSV Value Lands in Excel.</h3>
+  <p>The converter reads the CSV as UTF-8 (stripping a leading BOM), auto-detects comma, semicolon, tab, or pipe delimiters, and writes a single worksheet named <em>Data</em> with the header row on row 1. Values are typed the same conservative way as our other spreadsheet tools:</p>
+  <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+      <thead>
+        <tr style="background-color: var(--colors-canvas-soft-2);">
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">CSV value</th>
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Cell in the XLSX</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>42</code>, <code>-3.5</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Number — sums and charts work immediately</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>02139</code>, <code>0044123456</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Text — leading zeros preserved</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>1234567890123456789</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Text — long IDs stay exact instead of rounding</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>true</code> / <code>false</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Boolean</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>2026-07-09</code></td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Date cell formatted <code>yyyy-mm-dd</code></td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);"><code>12,5</code> in a semicolon file</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Number <code>12.5</code> (European decimal comma)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Whole numbers of 12 or more digits (such as barcodes and account numbers kept as numbers) are given a plain-integer format so Excel displays every digit instead of switching to <code>1,23457E+13</code>. What the workbook does <em>not</em> add is visual styling: no colours, borders, bold headers, or formulas — those are yours to add in Excel after import. The exact header spellings and value types are preserved from the CSV, so treat the XLSX as the styled, typed starting point rather than a template. As with every ConvertOcean tool, compilation happens in browser memory — sales exports and subscriber lists are never uploaded.</p>
+  <p>Going the other direction for a database import? That is <a href="/xlsx-to-csv/">XLSX to CSV</a>. Combining several monthly exports? <a href="/merge-excel/">Merge Excel</a> keeps each source worksheet as its own tab in one workbook. To freeze the formatted result for sharing, see our guide on <a href="/guides/excel-to-pdf/">converting Excel to PDF</a>; for when to keep XLSX versus CSV, read <a href="/guides/xlsx-vs-xls-vs-csv/">XLSX vs XLS vs CSV</a>. Starting from API data instead of a CSV file? <a href="/json-to-xlsx/">JSON to XLSX</a> builds the workbook straight from JSON.</p>
 </div>
     `,
     faqs: [
-      { question: "Will the CSV values keep their original data types?", answer: "Yes. The compiler auto-detects strings, numbers, and boolean values, writing them into the appropriate Excel data formats." },
-      { question: "Can I add styles or columns after importing the CSV?", answer: "Yes. The downloaded XLSX file is fully editable in Microsoft Excel, Apple Numbers, or Google Sheets." },
-      { question: "How are different character encodings handled?", answer: "We support UTF-8 CSV inputs, preventing character corruption in text columns." }
+      { question: "Will the CSV values keep their original data types?", answer: "The converter infers types conservatively: plain numbers become numeric cells, true/false become booleans, and ISO dates become date cells formatted yyyy-mm-dd. Leading-zero codes like 02139 and numbers longer than 15 significant digits are kept as text so digits are never lost — the same protection Excel's raw CSV import lacks." },
+      { question: "Can I add styles or columns after importing the CSV?", answer: "Yes. The downloaded XLSX is a normal workbook with one sheet named Data, fully editable in Microsoft Excel, Apple Numbers, or Google Sheets. The converter writes values and types only; colours, borders and formulas are added by you afterwards." },
+      { question: "How are different character encodings handled?", answer: "UTF-8 input is read directly and a UTF-8 BOM is stripped, so accented and non-Latin characters survive. Files saved in legacy single-byte encodings (such as Windows-1252) should be re-saved as UTF-8 CSV before converting to avoid garbled characters." },
+      { question: "Is there a file size or row limit?", answer: "The input CSV can be up to 25 MB and there is no fixed row limit; practical speed depends on your device's memory. Conversion runs entirely in your browser tab." }
     ]
   },
   'json-to-xlsx': {
@@ -544,30 +592,35 @@ export const seoContentMap: Record<string, SEOData> = {
     content: `
 <div class="content-card">
   <h2>Turning Photos and Scans into Shareable PDF Documents.</h2>
-  <p>Images and documents live in different worlds: a photo of a receipt is a loose file that portals reject, prints at strange sizes, and gets lost among camera-roll screenshots — the same content inside a PDF is a document with proper pages that uploads, prints, and archives like one. Image-to-PDF conversion places each picture onto a standard page, and multiple images become a single multi-page document in the order you arrange them.</p>
+  <p>Images and documents live in different worlds: a photo of a receipt is a loose file that portals reject, prints at strange sizes, and gets lost among camera-roll screenshots — the same content inside a PDF is a document with proper pages that uploads, prints, and archives like one. Image-to-PDF conversion places each picture onto a standard A4 page, and multiple images become a single multi-page document in the order you add them.</p>
   <p>ConvertOcean draws each image onto PDF pages entirely inside your browser using client-side rendering — receipts, IDs, and signed forms are never uploaded to any server.</p>
 
   <h3>The Phone-Scan Workflow.</h3>
-  <p>The most common use is paperwork photographed with a phone: expense receipts, signed contracts, ID documents for verification, homework, and handwritten notes. Photograph each page square-on in good light, add the images in page order, and download one clean PDF — the format every expense system, application portal, and email chain actually expects. For multi-page paperwork, this beats sending five loose JPGs that arrive in whatever order the email client chooses.</p>
+  <p>The most common use is paperwork photographed with a phone: expense receipts, signed contracts, ID documents for verification, homework, and handwritten notes. Photograph each page square-on in good light, add the images in page order, and download one clean PDF — the format every expense system, application portal, and email chain actually expects. For multi-page paperwork, this beats sending five loose JPGs that arrive in whatever order the email client chooses. Our guide on <a href="/guides/photos-to-pdf-scanning/">turning photos and scans into one PDF</a> walks through capture and file-size control in detail.</p>
 
-  <h3>Getting Clean Pages.</h3>
+  <h3>How Pages Are Built.</h3>
   <ul>
-    <li><strong>Orientation:</strong> match the page to the image — portrait receipts on portrait pages, wide whiteboard photos on landscape.</li>
-    <li><strong>One image per page</strong> keeps documents readable and print-safe; the image scales to fit within page margins.</li>
-    <li><strong>Input formats:</strong> JPG, PNG, and WebP all work; photos (JPG) produce far smaller PDFs than PNG screenshots of the same size.</li>
-    <li><strong>Order matters:</strong> arrange before converting — the PDF preserves your sequence exactly.</li>
+    <li><strong>A4 portrait, 40-point margins:</strong> every page is A4 portrait with a 40-point margin on all sides. There is no landscape option — a wide whiteboard photo is scaled down to fit the page width, not rotated, so rotate the image first (with your photo editor or <a href="/image-resizer/">Image Resizer</a>) if you want it to fill the page.</li>
+    <li><strong>Scaled to fit, never enlarged:</strong> each image is centred and scaled down to fit the printable area. A small image keeps its original pixel size on the page instead of being stretched and blurred; a large photo shrinks to fit one page.</li>
+    <li><strong>Rotation applied:</strong> phone photos are stored as landscape pixels plus an EXIF rotation tag. The converter applies that orientation, so photographed IDs and portrait receipts display upright instead of sideways.</li>
+    <li><strong>Input formats:</strong> JPG/JPEG, PNG, and WebP all work. An upright JPG, PNG, or WebP is embedded as-is, so PDF size tracks the combined size of your images; rotated phone JPEGs are re-encoded at 92% quality after orientation is applied.</li>
+    <li><strong>Order matters:</strong> pages follow the order you select the files, not the order they finish loading. There is no drag-to-reorder — to move an image, remove it and add it again at the end.</li>
   </ul>
+
+  <h3>Keeping the PDF Small Enough to Send.</h3>
+  <p>Because each source image is embedded as a page, a ten-photo PDF is roughly the sum of the ten photos. Two levers keep it inside upload limits: use JPG rather than PNG for photographic pages, and shrink unusually large camera images with the <a href="/image-resizer/">Image Resizer</a> first — 1500–2000 pixels on the long edge keeps text readable at a fraction of the bytes. Our guides on <a href="/guides/why-is-my-pdf-so-big/">why a PDF is so big</a> and <a href="/guides/photos-to-pdf-scanning/">photos to PDF</a> cover the trade-offs.</p>
 
   <h3>Related Document Jobs.</h3>
   <p>If the photographed pages contain text you need as editable words rather than pictures, run them through <a href="/image-to-text/">Image to Text OCR</a> instead — a PDF made of images remains non-searchable pictures of text. Combine an image-based PDF with existing documents using <a href="/merge-pdf/">Merge PDF</a>, or extract pages back out later with <a href="/split-pdf/">Split PDF</a>. Everything runs offline in your browser once the page loads.</p>
 </div>
     `,
     faqs: [
-      { question: 'Can I combine multiple images into one PDF?', answer: 'Yes. Add as many JPG, PNG or WebP images as you need, in the order you want the pages, and each image becomes one page of a single PDF. To move an image, remove it and add it again at the end.' },
+      { question: 'Can I combine multiple images into one PDF?', answer: 'Yes. Add as many JPG, PNG or WebP images as you need, in the order you want the pages, and each image becomes one page of a single PDF. Pages follow the order you select the files; to move an image, remove it and add it again at the end.' },
       { question: 'Are my photos uploaded to a server?', answer: 'No. The PDF is compiled entirely inside your browser using client-side rendering. Receipts, IDs, and personal photos never leave your device, and the tool works offline once loaded.' },
       { question: 'Will the PDF text be searchable?', answer: 'No. Images convert to pictures placed on PDF pages, so any text in them remains part of the image. If you need searchable, editable text, extract it first with the Image to Text OCR tool.' },
       { question: 'What page size does the PDF use?', answer: 'Every page is A4 portrait with a 40-point margin. Each image is scaled down to fit inside it and centred; small images are not enlarged, and a wide image is not turned to landscape, so rotate it first if you want it to fill the page.' },
-      { question: 'Which image formats can I convert to PDF?', answer: 'JPG/JPEG, PNG, and WebP are supported. JPG photos produce the smallest PDFs; PNG is best when the source is a screenshot or graphic with sharp text.' }
+      { question: 'Which image formats can I convert to PDF?', answer: 'JPG/JPEG, PNG, and WebP are supported. JPG photos produce the smallest PDFs; PNG is best when the source is a screenshot or graphic with sharp text. Upright images are embedded without re-encoding; rotated phone photos are re-encoded after their orientation tag is applied.' },
+      { question: 'Why is my image-to-PDF file so large?', answer: 'Each image is embedded as a full page, so the PDF is roughly the combined size of your source images (plus a small document overhead). Shrink large camera photos with the Image Resizer before converting, and use JPG rather than PNG for photographic pages.' }
     ]
   },
   'xls-to-pdf': {
@@ -595,17 +648,28 @@ export const seoContentMap: Record<string, SEOData> = {
     content: `
 <div class="content-card">
   <h2>Converting CSV Database Sheets to PDF.</h2>
-  <p>CSV files are standard plain text database records that are hard to present to managers or clients. Converting CSV files to PDF structures the raw text fields into formatted tables, complete with header borders and gridlines.</p>
+  <p>CSV files are standard plain text database records that are hard to present to managers or clients. Converting CSV files to PDF structures the raw text fields into formatted tables, complete with a shaded header row, borders, and gridlines on A4 pages.</p>
 
   <h3>From Raw Export to Readable Record.</h3>
   <p>A CSV is data in transit; a PDF is data at rest. The conversion matters most when an export needs to become a <em>record</em>: a filtered order list attached to a monthly report, an inventory snapshot for a stock-take, a member list frozen at a cutoff date. Emailing the raw CSV invites two problems — recipients open it in Excel where autodetection can mangle dates and IDs, and nothing stops a value being edited before it is forwarded. The PDF version sidesteps both: it renders as a clean bordered table, on every device, exactly as generated.</p>
-  <p>The parser auto-detects comma, semicolon, and tab delimiters, wraps long text within cells, and sizes columns to the content. Very wide exports (15+ columns) read better in landscape, and genuinely huge datasets are better summarized before printing — a thousand-page table PDF serves nobody. If the data needs work first, go through <a href="/csv-to-xlsx/">CSV to XLSX</a>, edit in Excel, then export with <a href="/excel-to-pdf/">Excel to PDF</a>. Everything compiles client-side; your data never uploads.</p>
+
+  <h3>How the CSV Becomes a Table.</h3>
+  <ul>
+    <li><strong>Delimiters detected automatically:</strong> comma, semicolon, tab, or pipe is sniffed from the first line. Quoted fields may contain delimiters, doubled quotes, or line breaks; a UTF-8 BOM from Excel is stripped.</li>
+    <li><strong>Values kept as written:</strong> the CSV is parsed as text rather than through a spreadsheet import, so leading-zero codes such as <code>0044123456</code> are not turned into numbers. That is a real advantage over opening the CSV in Excel first.</li>
+    <li><strong>Header row on by default:</strong> the first row is styled bold on a light grey background and repeats at the top of every page. If your CSV has no header row, untick <em>First row is a header</em> and the first line prints as ordinary data.</li>
+    <li><strong>A4 pages, landscape by default:</strong> 30-point margins surround a table whose columns size to their content. Long cell text wraps inside its column instead of clipping. Landscape gives roughly 782 points of usable width; for a narrow three- or four-column list, untick it to get portrait's taller page and larger type.</li>
+    <li><strong>Real text:</strong> the PDF stores selectable, searchable text rather than a screenshot, so recipients can copy a value or search for an order number.</li>
+  </ul>
+  <p>Very wide exports (15+ columns) are readable in landscape but the scaled text gets small; if a sheet is huge, summarize or filter it first — a thousand-page table PDF serves nobody. If the data needs editing before export, go through <a href="/csv-to-xlsx/">CSV to XLSX</a>, make changes in Excel, then export with <a href="/excel-to-pdf/">Excel to PDF</a> — the same engine handles both. See the guide on <a href="/guides/excel-to-pdf/">converting Excel to PDF without losing formatting</a> for layout tips. Files up to 25 MB are accepted, and everything compiles in your browser; your data never uploads.</p>
 </div>
     `,
     faqs: [
-      { question: "How does the tool handle long text columns in CSV?", answer: "The parser auto-wraps text values within columns to prevent clipping, adjusting row heights dynamically." },
-      { question: "Can I set the column widths manually?", answer: "The column width is automatically calculated based on the content of the columns to maximize layout usage." },
-      { question: "Does it support custom delimiters like tabs?", answer: "The delimiter is detected automatically from the first line: comma, semicolon, tab or pipe. There is nothing to choose, and a semicolon-separated export from European Excel works without changes." }
+      { question: "How does the tool handle long text columns in CSV?", answer: "Long cell text wraps inside its column and the row grows to accommodate it, so nothing is clipped off the edge. Columns size to their content automatically." },
+      { question: "Can I set the column widths manually?", answer: "No — a CSV contains no column widths, so the table engine sizes each column from its content. Columns are never clipped: if the total is wider than the page it is fitted to the available width, and text wraps as needed." },
+      { question: "Does it support custom delimiters like tabs?", answer: "The delimiter is detected automatically from the first line: comma, semicolon, tab or pipe. There is nothing to choose, and a semicolon-separated export from European Excel works without changes." },
+      { question: "Does CSV to PDF keep leading zeros?", answer: "Yes. Fields are read as text, not run through Excel's number autodetection, so codes like 0044123456 and 02139 print exactly as they appear in the file." },
+      { question: "Can I switch the PDF to portrait or remove the header styling?", answer: "Yes. Untick Landscape orientation to print A4 portrait (better for narrow tables), and untick First row is a header if the first line is data rather than column names. Both options apply instantly in the preview." }
     ]
   },
   'xlsx-to-json': {
@@ -1028,14 +1092,36 @@ export const seoContentMap: Record<string, SEOData> = {
   <p>DOCX documents contain complex XML files detailing styles, columns, and properties. Converting Word to TXT strips away formatting, fonts, and images, leaving only plain text characters for script processing.</p>
 
   <h3>Why Strip a Document Down to Bare Text.</h3>
-  <p>Formatting is for humans; most machine workflows want it gone. Extracting plain text from a Word file is the standard first step for: feeding a document into a script, search index, or AI tool that expects raw text; comparing two versions with a diff tool, where XML styling noise would swamp the actual wording changes; pasting into systems that mangle rich formatting; and archiving the words themselves in the most future-proof format that exists. Writers use it too — a clean .txt of the manuscript, free of tracked-changes debris and invisible styling, is the honest word count and the safest backup.</p>
-  <p>The mammoth.js parser reads the document's XML directly in your browser, walking paragraphs, lists, and tables in reading order — even large manuscripts extract in under a second, with nothing uploaded. Check the result's length and keyword profile with the <a href="/word-counter/">Word Counter</a>, re-paginate it for sharing with <a href="/txt-to-pdf/">TXT to PDF</a>, or pull text from PDFs instead via <a href="/pdf-to-txt/">PDF to TXT</a>.</p>
+  <p>Formatting is for humans; most machine workflows want it gone. Extracting plain text from a Word file is the standard first step for: feeding a document into a script, search index, or AI tool that expects raw text; comparing two versions with a diff tool, where XML styling noise would swamp the actual wording changes; pasting into systems that mangle rich formatting; and archiving the words themselves in the most future-proof format that exists. Writers use it too — a clean .txt of the manuscript is the honest word count and the safest backup of the words, independent of Word or its styles.</p>
+
+  <h3>What the Plain Text Keeps — and Drops.</h3>
+  <p>The converter opens the .docx package directly in your browser, reads <code>word/document.xml</code>, and walks every paragraph in document order. It does not use a cloud service or an HTML round-trip, so the words are extracted as written.</p>
+  <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+      <thead>
+        <tr style="background-color: var(--colors-canvas-soft-2);">
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Content</th>
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">What happens</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Paragraphs, headings, list item text</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Kept, one paragraph per line in reading order</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Tabs and soft line breaks</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Kept as tab and newline characters</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Text inside tables</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Kept as paragraphs, one line per cell paragraph — row and column structure is lost</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Headers, footers, footnotes, endnotes, comments</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Omitted — stored in separate parts of the .docx and not read</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Images, shapes, charts, colours, fonts, styles</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Discarded — plain text has no formatting</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The download is UTF-8 plain text (<code>your-document.txt</code>) named after the source file, and extraction of an ordinary document is typically well under a second on your own device. Check the result's length and keyword profile with the <a href="/word-counter/">Word Counter</a>, combine several extracted files with <a href="/merge-txt/">Merge TXT</a>, re-paginate it for sharing with <a href="/txt-to-pdf/">TXT to PDF</a>, or pull text from PDFs instead via <a href="/pdf-to-txt/">PDF to TXT</a>.</p>
 </div>
     `,
     faqs: [
       { question: "Are footnotes and annotations extracted?", answer: "Only the main body text is extracted: paragraphs, list items and the text inside tables, one paragraph per line. Headers, footers, footnotes, endnotes and comments are stored separately in a .docx and are not included." },
       { question: "Will images in the Word document be saved?", answer: "No, plain text files only support character data. All images and graphics are discarded during extraction." },
-      { question: "How fast is the extraction process?", answer: "Usually well under a second for an ordinary document, because the text is read straight from the file’s XML on your own device. Word files can be up to 15 MB." }
+      { question: "How fast is the extraction process?", answer: "Usually well under a second for an ordinary document, because the text is read straight from the file’s XML on your own device. Word files can be up to 15 MB." },
+      { question: "Does it convert old .doc files?", answer: "No — only the modern .docx format. A legacy .doc is a different binary format; open it in Word or LibreOffice and save it as .docx first, then convert that copy." },
+      { question: "Are tables kept as tables in the TXT file?", answer: "No. Plain text has no cells or columns; the text inside each table cell is kept, one paragraph per line in document order, so a table becomes a vertical list of its cell contents." }
     ]
   },
   'pptx-to-pdf': {
@@ -1113,17 +1199,21 @@ export const seoContentMap: Record<string, SEOData> = {
     description: 'Merge multiple Excel workbooks (.xlsx, .xls) and CSV sheets into a single spreadsheet document offline. Tab alignment client-side.',
     content: `
 <div class="content-card">
-  <h2>Merging Excel and CSV Spreadsheets into a Single Workbook.</h2>
-  <p>Managing multiple weekly or monthly worksheets can be tedious. Merging spreadsheets combines rows and columns from different Excel/CSV files into a single, organized master sheet locally.</p>
+  <h2>Merging Excel and CSV Files into a Single Workbook.</h2>
+  <p>Managing multiple weekly or monthly worksheets can be tedious. Merging puts every worksheet from several Excel or CSV files into one organised workbook, each as its own tab — names preserved, nothing overwritten — locally in your browser.</p>
 
-  <h3>The Consolidation Chore, Automated.</h3>
-  <p>The typical job looks like this: twelve monthly sales exports, or one file per branch, per team, per platform — identical columns, separate files — and someone needs the year in one sheet. Copy-pasting between workbooks invites the classic errors (a missed file, a double-pasted month, rows landing under the wrong headers). The merger does the assembly mechanically: it matches columns <em>by header name</em>, appends rows in your file order, and fills columns missing from some files with empty cells rather than silently misaligning data.</p>
-  <p>That header-matching rule is also your pre-flight check: make sure the files spell their headers consistently ("Revenue" and "revenue " with a stray space count as different columns). Mixed .xlsx, .xls, and .csv inputs merge together fine. After consolidating, split the master back out by tab or by column value with <a href="/split-excel/">Split Excel</a>, or freeze the result for reporting via <a href="/guides/excel-to-pdf/">Excel to PDF</a>. Every row stays in browser memory — sales data never uploads.</p>
+  <h3>What Merge Excel Actually Does.</h3>
+  <p>Each source worksheet is copied into the output workbook as a separate tab, named <code>file_sheet</code> so you can see where it came from. Tabs are added in the order of your file list, which you can rearrange before merging. If two tabs would end up with the same name, the tool makes the name unique rather than failing. The result downloads as <code>merged_spreadsheet.xlsx</code> (or whatever name you type in the Output Filename box).</p>
+  <p>This is a <em>tab-preserving</em> merge, not a row-appending one: data is never stacked under a single header row, and columns are never matched up between files. That is deliberate — files with different columns stay intact instead of being misaligned, and you can copy or consolidate what you need in Excel afterwards. It also means correctness does not depend on spelling headers identically.</p>
+  <p><strong>Formatting is preserved for .xlsx inputs.</strong> When every file is .xlsx, the merger operates on the XLSX packages directly, so fills, fonts, borders, column widths, number formats, merged cells and frozen panes survive. A .xls or .csv input has to be re-read and written via the spreadsheet library, so its values, formulas and structure come through but its visual styling does not. Mixed .xlsx, .xls and .csv inputs merge together fine; each file may be up to 25 MB.</p>
+  <p>After consolidating, extract chosen tabs again with <a href="/split-excel/">Split Excel</a>, flatten a sheet for a database import with <a href="/xlsx-to-csv/">XLSX to CSV</a>, or freeze the result for reporting with <a href="/excel-to-pdf/">Excel to PDF</a> — our guide on <a href="/guides/excel-to-pdf/">converting Excel to PDF</a> explains how each tab becomes its own section. Every row stays in browser memory — sales data never uploads.</p>
 </div>
     `,
     faqs: [
-      { question: "Can I merge CSV files with XLSX files?", answer: "Yes, our merger parses spreadsheet cells regardless of the source file extension and appends data rows." },
+      { question: "Can I merge CSV files with XLSX files?", answer: "Yes. Each file’s worksheets are added as separate tabs in the output workbook regardless of whether the source is .xlsx, .xls or .csv. Values come through from all three; visual styling is preserved only for .xlsx inputs." },
       { question: "How does the tool handle columns that do not match?", answer: "Columns are never matched up. Each source sheet is copied into the merged workbook as its own tab, named after its source file and sheet, so sheets with different columns stay separate rather than being combined into one table." },
+      { question: "Are cell styles and formulas kept?", answer: "For .xlsx files, yes — the workbook package is reassembled directly, so styles, fills, number formats and formulas are preserved. For .xls and .csv files the values and formulas are carried over but styling is not." },
+      { question: "What happens if two sheets have the same name?", answer: "The merger appends a number to make the tab name unique, so both sheets survive instead of one overwriting the other." },
       { question: "Is there a row count limit for merging?", answer: "There is no row limit. Each file can be up to 25 MB, and the whole merge happens in your browser’s memory." }
     ]
   },
@@ -1133,17 +1223,22 @@ export const seoContentMap: Record<string, SEOData> = {
     content: `
 <div class="content-card">
   <h2>Splitting Sheets and CSV rows into Separate Files.</h2>
-  <p>Large spreadsheet databases can be slow to compile. Splitting spreadsheets allows you to extract individual tabs from workbooks or partition a large CSV database list into separate files by row count.</p>
+  <p>Large spreadsheet databases can be slow to compile. Splitting spreadsheets lets you extract individual tabs from a workbook or partition a large sheet into smaller files by row count — one 25 MB upload in, a ZIP of ready-to-send files out.</p>
 
   <h3>Share the Tab, Not the Workbook.</h3>
   <p>The most important use of a spreadsheet splitter is confidentiality, not convenience. Workbooks accumulate tabs — the client-facing quote next to the internal cost sheet, one region's numbers next to everyone else's — and forwarding the file sends <em>all</em> of it, including whatever hides behind the visible sheet. Extracting just the tab someone needs into its own file is the clean way to share: the vendor gets their price list, the regional manager gets their region, and the rest of the workbook stays home.</p>
-  <p>The splitter also partitions by data: break a huge CSV into fixed-size chunks for systems with row or size limits, or split rows into separate files by the value of a chosen column — one file per region, per month, per account manager — which turns a recurring manual filter-copy-paste routine into one operation. Outputs download together as a ZIP. Reassemble later with <a href="/merge-excel/">Merge Excel</a>, or hand a split sheet to a pipeline via <a href="/xlsx-to-csv/">XLSX to CSV</a>. All partitioning runs locally.</p>
+  <p>Choose <strong>Extract Worksheets</strong> to tick the sheets you want; each selected worksheet becomes its own file, delivered together in a ZIP. When the input is .xlsx and the output format is XLSX, each file is a copy of the original workbook with the other sheets removed, so fills, fonts, borders, column widths and frozen panes stay exactly as they were. Extracting from .xls or .csv, or choosing CSV output, writes values without that styling.</p>
+
+  <h3>Break a Big Sheet into Chunks.</h3>
+  <p>Choose <strong>Split Worksheet Rows</strong> to partition one worksheet into files of a fixed number of rows (1,000 by default, any positive number you set). Tick <em>First row is header</em> — on by default — and the header row is copied into every chunk, so each file can be opened and filtered on its own. For example, a 2,500-row export with 1,000 rows per file produces three files: two of 1,000 data rows and one of 500, each with the header at the top. Output format can be XLSX (the default) or CSV, which is the handy route when a system accepts uploads only as CSV.</p>
+  <p>There is no split-by-column-value mode: the two ways to split are by worksheet, or by row count. If you need one file per region, filter or sort by that column in your spreadsheet first, then split the rows. Outputs download together as a single ZIP, named after the source file. Reassemble later with <a href="/merge-excel/">Merge Excel</a>, or hand a split sheet to a pipeline via <a href="/xlsx-to-csv/">XLSX to CSV</a>. Accepted inputs are .xlsx, .xls and .csv up to 25 MB each, and all partitioning runs locally — nothing leaves your machine. New to the formats? Our guide comparing <a href="/guides/xlsx-vs-xls-vs-csv/">XLSX, XLS and CSV</a> covers which keeps styling and which is safest for interchange.</p>
 </div>
     `,
     faqs: [
       { question: "Can I split a sheet by a specific column value?", answer: "No. There are two ways to split: each worksheet into its own file, or one sheet into chunks of a fixed number of rows. Splitting by the values in a column is not available." },
       { question: "Are Excel cell styles preserved in the split files?", answer: "When you split an .xlsx by worksheet with .xlsx output, each file is a copy of the original workbook with the other sheets removed, so fills, fonts, borders, column widths and frozen panes stay as they were. Splitting by row count, splitting a .xls or .csv, or choosing CSV output writes the values without that styling." },
-      { question: "How do I download the split sheets?", answer: "The splitter packages the files and exports them as a single ZIP archive client-side." }
+      { question: "Is the header row repeated in every row-chunk file?", answer: "Yes, when First row is header is ticked (the default). The header row is copied to the top of every chunk file and is not counted as one of the data rows, so a 2,500-row sheet split at 1,000 rows per file gives two pieces of 1,000 data rows and one of 500, each with the header." },
+      { question: "How do I download the split sheets?", answer: "The splitter packages the files and exports them as a single ZIP archive client-side, named after your source file (for example report_split_sheets.zip)." }
     ]
   },
   'merge-images': {
@@ -1194,16 +1289,21 @@ export const seoContentMap: Record<string, SEOData> = {
     content: `
 <div class="content-card">
   <h2>Concatenating Text and Log Files.</h2>
-  <p>Developers frequently need to compile multiple programming codebases, text notes, markdown documents, or system logs. Merging text files concatenates the inputs sequentially into a single download.</p>
+  <p>Developers frequently need to compile text notes, markdown documents, data exports or system logs. Merging text files concatenates the inputs in your chosen order into a single download — one combined.txt to search, share or feed to another tool.</p>
 
   <h3>One File Beats Twenty, More Often Than You Think.</h3>
-  <p>Concatenation is trivial technically, but the situations that need it are constant: combining a night's rotated log files so one search pass covers the whole incident; assembling chapter files written separately into a single manuscript; gathering scattered notes into one searchable document; and — increasingly common — packing a set of source files or documentation into one text block to paste into an AI assistant as context. In each case, the win is the same: one file to search, share, or feed forward instead of a folder of fragments.</p>
-  <p>The separator options are what keep the result usable. Inserting each file's name as a header line preserves provenance (essential for merged logs and code), a double-newline keeps prose chapters cleanly divided, and a custom delimiter gives downstream scripts an unambiguous split marker — which also makes the merge reversible with <a href="/split-txt/">Split TXT</a>. Any text-based format works: .txt, .md, .log, .csv, source code. Merge order follows your file arrangement. Check the combined size with the <a href="/word-counter/">Word Counter</a>, or paginate it for sharing via <a href="/txt-to-pdf/">TXT to PDF</a> — all locally, nothing uploaded.</p>
+  <p>Concatenation is trivial technically, but the situations that need it are constant: combining a night's rotated log files so one search pass covers the whole incident; assembling chapter files written separately into a single manuscript; gathering scattered notes into one searchable document; and — increasingly common — packing a set of files into one text block to paste into an AI assistant as context. In each case, the win is the same: one file to search, share, or feed forward instead of a folder of fragments.</p>
+
+  <h3>Separators, Provenance, and Order.</h3>
+  <p>The separator options are what keep the result usable. Choose between <em>Single Newline</em> (ready to paste as numbered lines), <em>Double Newline</em> (keeps prose chapters cleanly divided), <em>No Separator</em>, or <em>Custom Text Separator</em> — a marker of your own such as <code>--- FILE SEPARATOR ---</code> that gives downstream scripts an unambiguous split point. Separately, <em>Prefix file content with filename?</em> can insert each file's name as a header line like <code>=== notes.txt ===</code>, which preserves provenance for merged logs and AI context packs.</p>
+  <p>Files are merged in the order shown in the list, and you can move any entry up or down before clicking Merge & Download. Accepted formats are <code>.txt</code>, <code>.md</code>, <code>.log</code>, <code>.csv</code>, <code>.xml</code> and <code>.json</code>, up to 5 MB each. Other source-code extensions are not in the file picker's accept list — rename them to <code>.txt</code> first if you need them in the merge; the contents are copied as plain text either way. Because a custom or filename separator is just text, the merged file can be split back apart later with <a href="/split-txt/">Split TXT</a>, which matches the delimiter literally.</p>
+  <p>Check the combined size with the <a href="/word-counter/">Word Counter</a>, or paginate it for sharing via <a href="/txt-to-pdf/">TXT to PDF</a>. Combining documents rather than plain text? See our walkthrough on <a href="/guides/merge-split-word-powerpoint-text/">merging and splitting Word, PowerPoint and text files</a>. Everything runs locally in your browser — nothing is uploaded.</p>
 </div>
     `,
     faqs: [
-      { question: "Can I separate the merged files with custom headers?", answer: "Yes. You can configure separators, insert filename headers, or append custom delimiters between the texts." },
+      { question: "Can I separate the merged files with custom headers?", answer: "Yes. Choose Single Newline, Double Newline, No Separator, or Custom Text Separator between files, and optionally prefix each file’s content with its filename as a header like === notes.txt ===." },
       { question: "Does the tool support markdown and code files?", answer: "It accepts .txt, .md, .log, .csv, .xml and .json files, up to 5 MB each. Source code files with other extensions are not accepted by the file picker; rename them to .txt first." },
+      { question: "Can I change the order the files are merged in?", answer: "Yes. Each file in the list has ▲ and ▼ buttons to move it up or down; the merged output follows the order shown." },
       { question: "Is my text data safe?", answer: "All files are concatenated client-side in standard browser sandbox memory. No contents are uploaded." }
     ]
   },
@@ -1219,9 +1319,9 @@ export const seoContentMap: Record<string, SEOData> = {
   <ul>
     <li><strong>By line count</strong> — the workhorse for logs and data exports: 100,000-line chunks open instantly in editors that choke on the original, and process in bounded batches.</li>
     <li><strong>By file size</strong> — for hard limits: upload forms, email attachments, and tools that reject files over a threshold get segments guaranteed to fit.</li>
-    <li><strong>By text or regex marker</strong> — the smart cut: split a server log at every date boundary to get one file per day, or a combined export at every record delimiter, so segments follow the <em>meaning</em> of the content rather than arbitrary counts.</li>
+    <li><strong>By text delimiter</strong> — the smart cut: split a server log at a repeated marker to get one file per section or day, or a combined export at every record separator, so segments follow the <em>meaning</em> of the content rather than arbitrary counts. The delimiter is matched as literal text, not as a regular expression, so enter the exact string that appears in the file (for example <code>=== DAY:</code>).</li>
   </ul>
-  <p>Segments preserve UTF-8 encoding and download together as an ordered ZIP, so nothing is lost or shuffled. The marker-based mode is the exact inverse of the filename-header option in <a href="/merge-txt/">Merge TXT</a>, which makes merge-then-split workflows round-trip cleanly. Gigabyte-scale processing runs at local disk speed in your browser — production logs, which are full of IPs, tokens, and user data, never leave the machine they are on.</p>
+  <p>Segments preserve UTF-8 encoding and download together as an ordered ZIP, so nothing is lost or shuffled. The delimiter mode pairs with the custom separator or filename-header option in <a href="/merge-txt/">Merge TXT</a> rather than being an exact inverse of it — choose a distinctive marker before merging if you plan to split the combined file again. Gigabyte-scale processing runs at local disk speed in your browser — production logs, which are full of IPs, tokens, and user data, never leave the machine they are on.</p>
 </div>
     `,
     faqs: [

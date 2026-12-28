@@ -1835,7 +1835,7 @@ export const idTools: LocaleTool[] = [
     en: 'word-counter',
     slug: 'penghitung-kata',
     name: 'Penghitung Kata',
-    title: 'Penghitung Kata Online — Hitung Jumlah Kata & Karakter | ConvertOcean',
+    title: 'Penghitung Kata Online - Hitung Kata dan Karakter | ConvertOcean',
     description: 'Hitung jumlah kata, karakter dengan dan tanpa spasi, waktu baca, dan kata yang sering muncul sambil mengetik. Teks tidak keluar dari browser Anda.',
     headline: 'Hitung Jumlah Kata.',
     subtitle: 'Kata, karakter, waktu baca, dan frekuensi kata — diperbarui saat Anda menulis.',
