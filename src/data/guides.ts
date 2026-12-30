@@ -127,7 +127,7 @@ const allGuides: GuideSource[] = [
       </ul>
 
       <h2>Only Need the Text — or the Reverse Direction?</h2>
-      <p>If layout does not matter and you just want clean, copyable text (for pasting into an email, a CMS, or a script), skip Word entirely: <a href="/pdf-to-txt/">PDF to TXT</a> extracts the raw text far faster than a full layout conversion. And once your editing is done, <a href="/word-to-pdf/">Word to PDF</a> takes the document back to a fixed, share-ready format — both tools run entirely client-side, like the <a href="/pdf-to-word/">PDF to Word converter</a> itself.</p>
+      <p>If layout does not matter and you just want clean, copyable text (for pasting into an email, a CMS, or a script), skip Word entirely: <a href="/pdf-to-txt/">PDF to TXT</a> extracts the raw text far faster than a full layout conversion. And once your editing is done, <a href="/word-to-pdf/">Word to PDF</a> takes the document back to a fixed, share-ready format — both tools run entirely client-side, like the <a href="/pdf-to-word/">PDF to Word converter</a> itself. Only need the pages as images? <a href="/pdf-to-jpg/">PDF to JPG</a> exports each page as a JPG. If the PDF is too large to handle, <a href="/compress-pdf/">Compress PDF</a> shrinks it first, and <a href="/split-pdf/">Split PDF</a> extracts just the pages you want to convert.</p>
     `,
     faqs: [
       {
@@ -193,13 +193,13 @@ const allGuides: GuideSource[] = [
       <h2>Common Mistakes When Merging PDFs</h2>
       <ul>
         <li><strong>Merging Password-Protected Documents:</strong> Merging engines cannot parse encrypted documents. Decrypt or remove password protections before combining.</li>
-        <li><strong>Ignoring File Size:</strong> Stitching dozens of high-resolution image PDFs creates a huge combined file. Compress your images before merging to keep the output file manageable.</li>
+        <li><strong>Ignoring File Size:</strong> Stitching dozens of high-resolution image PDFs creates a huge combined file. Compress your images before merging to keep the output file manageable, or run the finished file through <a href="/compress-pdf/">Compress PDF</a>. For a heavy slide deck, <a href="/compress-powerpoint/">Compress PowerPoint</a> shrinks it before conversion.</li>
         <li><strong>Expecting Bookmarks and Forms to Survive:</strong> The merged file has no bookmarks panel, links that jumped to another page of the original no longer work, and fillable form fields may not stay fillable. Web links come through. If a form matters, fill it in and print it to PDF (flatten it) before merging.</li>
       </ul>
 
       <h2>Best Practices for Document Compilation</h2>
       <p>Every page keeps its own size and orientation, so a landscape slide deck merged with portrait letters stays mixed: correct, but awkward to scroll and to print. If a uniform look matters, export the source documents at the same page size before merging.</p>
-      <p>The reverse workflow is just as common: pulling a signed page out of a contract, or extracting a single chapter from a long report before merging it elsewhere. Our <a href="/split-pdf/">Split PDF</a> tool extracts selected pages or ranges into standalone files using the same client-side engine, so nothing is uploaded in either direction.</p>
+      <p>The reverse workflow is just as common: pulling a signed page out of a contract, or extracting a single chapter from a long report before merging it elsewhere. Our <a href="/split-pdf/">Split PDF</a> tool extracts selected pages or ranges into standalone files using the same client-side engine, so nothing is uploaded in either direction. Merging a different file type? <a href="/merge-word/">Merge Word</a> joins Word documents, <a href="/merge-pptx/">Merge PowerPoint</a> joins slide decks, and <a href="/merge-excel/">Merge Excel</a> joins workbooks tab by tab. If a source is a Word file or slide deck, convert it with <a href="/word-to-pdf/">Word to PDF</a> or <a href="/pptx-to-pdf/">PPTX to PDF</a> first, then merge the PDFs.</p>
     `,
     faqs: [
       {
@@ -365,7 +365,7 @@ const allGuides: GuideSource[] = [
         <p>The converter builds A4 pages with 30-point margins on every side. The first row, when marked as a header, is shaded light grey and bold and repeats at the top of every page the table continues onto. Long cell text wraps inside its column instead of running off the edge, and when the workbook's declared column widths exceed the page width they are scaled down together so the whole sheet fits sideways — nothing is clipped. Rows are never squeezed onto a single page; a long sheet flows onto as many pages as it needs, and each worksheet starts on a fresh page with its name above the table when the workbook has more than one sheet.</p>
 
         <h3 style="margin-top: 0;">Step 4: Download PDF</h3>
-        <p>Click "Convert & Download PDF" to save the formatted document directly to your device. Every cell prints the value Excel saved for it, never the formula text; comments, notes, images, charts, macros, and conditional formatting do not carry over. The PDF text is real selectable text rather than a screenshot. No data is sent over the network.</p>
+        <p>Click "Convert & Download PDF" to save the formatted document directly to your device. Every cell prints the value Excel saved for it, never the formula text; comments, notes, images, charts, macros, and conditional formatting do not carry over. The PDF text is real selectable text rather than a screenshot. No data is sent over the network. If the finished PDF exceeds an email or portal limit, run it through <a href="/compress-pdf/">Compress PDF</a>.</p>
       </div>
 
       <h2>What Carries Over — and What Does Not</h2>
@@ -422,6 +422,7 @@ const allGuides: GuideSource[] = [
       <ul>
         <li><strong>Only need one sheet as PDF?</strong> Extract it first with the <a href="/split-excel/">Split Excel tool</a>, which breaks a workbook into individual sheet files — then convert just the one you need.</li>
         <li><strong>Combining monthly reports?</strong> Merge the source workbooks with <a href="/merge-excel/">Merge Excel</a> before converting. Each source worksheet is kept as its own tab, so the single PDF has one section per worksheet in tab order instead of separate files to stitch afterwards. (If you already have separate PDFs, <a href="/merge-pdf/">Merge PDF</a> joins them.)</li>
+        <li><strong>Workbook too heavy to convert?</strong> If the source is bloated by formatting on empty cells or large embedded screenshots, shrink it first with <a href="/compress-excel/">Compress Excel</a>, then convert.</li>
       </ul>
 
       <h2>Troubleshooting Quick Reference</h2>
@@ -948,7 +949,7 @@ const allGuides: GuideSource[] = [
         <li><strong>"Invalid dimensions"</strong> after resizing — recheck the portal's spec; some want width×height, a few list height×width.</li>
         <li><strong>"File too small"</strong> — upscale dimensions (Step 3, second bullet).</li>
         <li><strong>Blurry result</strong> — the source was cropped too tight or shot in poor light; retake rather than upscale a bad image.</li>
-        <li><strong>Documents wanted as PDF</strong> — some portals want supporting documents as one PDF; bundle photographed pages with <a href="/image-to-pdf/">Image to PDF</a>.</li>
+        <li><strong>Documents wanted as PDF</strong> — some portals want supporting documents as one PDF; bundle photographed pages with <a href="/image-to-pdf/">Image to PDF</a>. If the portal also caps the PDF size, run the result through <a href="/compress-pdf/">Compress PDF</a>.</li>
       </ul>
       <p>Everything above runs in your browser — your photograph, signature, and ID documents are never uploaded to any server, which is exactly how identity documents should be handled.</p>
     `,
@@ -1162,13 +1163,13 @@ const allGuides: GuideSource[] = [
       <p>Open <a href="/image-to-pdf/">Image to PDF</a>, and add the page photos in reading order — the PDF follows the order you choose them, one image per page, on A4 portrait pages scaled to fit the margins. There is no drag-to-reorder, so if a page lands out of place, remove it and add it again (it goes to the end); adding pages one at a time is the surest way to keep a long document in sequence. A wide whiteboard shot is scaled down to the page width rather than turned, so rotate it first if you want it to fill the page. Phone photos that display upright are placed upright — the rotation your camera records is applied. The result is a proper multi-page document that uploads, emails, and prints the way portals expect — instead of five loose photos arriving in whatever order an inbox chooses. (When the destination prefers a single tall image rather than pages — a chat thread, for instance — <a href="/merge-images/">Merge Images</a> stitches the photos instead.)</p>
 
       <h2>Step 3: Control the File Size</h2>
-      <p>Page photos are big, and a ten-page scan can balloon past upload limits. Two levers: photograph in JPG rather than PNG (screenshots aside, photographic pages compress far smaller as JPG — convert first if needed), and pre-shrink very large camera images with the <a href="/image-resizer/">Image Resizer</a> before combining; 1500–2000 pixels on the long edge keeps text crisp at a fraction of the size.</p>
+      <p>Page photos are big, and a ten-page scan can balloon past upload limits. Two levers: photograph in JPG rather than PNG (screenshots aside, photographic pages compress far smaller as JPG — convert first if needed), and pre-shrink very large camera images with the <a href="/image-resizer/">Image Resizer</a> before combining; 1500–2000 pixels on the long edge keeps text crisp at a fraction of the size. If the assembled PDF is still above a portal's limit, <a href="/compress-pdf/">Compress PDF</a> re-encodes the oversized page images inside it.</p>
 
       <h2>Step 4: Know What This PDF Is — and Is Not</h2>
       <p>An image-based PDF is <em>pictures of text</em>: perfect for records, applications, and expense claims, but not searchable and not copyable. If you need the words themselves — to quote, edit, or index — run the pages through <a href="/image-to-text/">Image to Text OCR</a> first and keep the extracted text alongside the visual PDF. (Curious how recognition works? See <a href="/guides/how-ocr-works/">how OCR reads images</a>.)</p>
 
       <h2>Managing the Result</h2>
-      <p>Scan bundles grow: a new receipt joins the expense report, a missing page turns up. Combine an image-PDF with existing documents using <a href="/merge-pdf/">Merge PDF</a>, or extract a page back out with <a href="/split-pdf/">Split PDF</a> — the <a href="/guides/merge-multiple-pdf-files/">merging guide</a> covers assembling multi-document packages cleanly. And because receipts, IDs, and signed forms are exactly the files that should never sit on a stranger's server, every tool in this workflow runs in your browser — nothing is uploaded at any step.</p>
+      <p>Scan bundles grow: a new receipt joins the expense report, a missing page turns up. Combine an image-PDF with existing documents using <a href="/merge-pdf/">Merge PDF</a>, or extract a page back out with <a href="/split-pdf/">Split PDF</a> — the <a href="/guides/merge-multiple-pdf-files/">merging guide</a> covers assembling multi-document packages cleanly. And because receipts, IDs, and signed forms are exactly the files that should never sit on a stranger's server, every tool in this workflow runs in your browser — nothing is uploaded at any step. If you later need a page as an image — a signature pasted into a form, for instance — <a href="/pdf-to-jpg/">PDF to JPG</a> exports every page as a JPG.</p>
     `,
     faqs: [
       {
