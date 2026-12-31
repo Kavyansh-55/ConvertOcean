@@ -34,6 +34,7 @@
     "compress": "node scripts/fidelity/verify-compress.mjs",
     "compress:office": "node scripts/fidelity/verify-compress-office.mjs",
     "keywords": "node scripts/research/keyword-dupes.mjs",
+    "report:weekly": "node scripts/research/weekly-report.mjs",
     "imgsize": "node scripts/fidelity/verify-image-resize.mjs"
   },
   "dependencies": {

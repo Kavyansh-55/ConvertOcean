@@ -76,6 +76,61 @@ carried a font dropped in the Satoshi migration.
   deploy" is the full sequence including live verification and a dated entry
   in `SEO-ROADMAP.md`.
 
+## How work runs (lead + read-only workers)
+
+Hierarchy: **Kavya** approves scope and deployment → **lead** (the main
+session) owns the plan, every file edit, integration and the final report →
+**workers** are read-only and return condensed findings. OpenCode defines
+these in `.opencode/agents/` (`site-lead` primary; `/new-tool`, `/update`,
+`/fix` commands). Other harnesses follow the same roles.
+
+- Only the lead edits. Parallel writers on shared data files (`guides.ts`,
+  `seo-content.ts`, `theme.css`, components) conflict and lose context.
+- Workers are used only for independent, bounded, read-heavy work:
+  - `explore` (built-in) — find files, trace data flow, map every surface.
+  - `researcher` — web facts with primary-source URLs and dates.
+  - `content-auditor` — page copy/SEO/i18n against implementation and rules.
+  - `verifier` — runs checks and reports every `FAIL` line verbatim.
+  - `reviewer` — independent diff review against the rules below.
+- Skip workers for a small one-file change; a worker costs a fresh context
+  and roughly an order of magnitude more tokens than doing the lookup inline.
+  Use them when work is parallelizable or would flood the lead's context.
+- Give each worker exact scope, paths, commands and the output contract.
+  Launch independent workers together. Check material claims before acting.
+
+### New tool
+
+1. Confirm real demand/keyword data (supplied or in repo/scratch; never
+   invented) and no cannibalization with an existing tool or guide.
+2. Map every surface with `explore`: tool/component pattern, data registry,
+   `seo-content`, UI/runtime strings and content in en/pt/id, keyword lists,
+   category hub, guide cards, `Footer.astro`, `sitemap.astro`, homepage
+   seo-links, redirects, `verify-live` rows, tests/fidelity recipe, title/meta
+   /H1/FAQ/quick answer.
+3. Lead builds the tool and localized pages and wires all surfaces; add the
+   missing test/check for new behavior.
+4. `verifier` + `reviewer` in parallel; lead fixes findings and re-runs the
+   affected gate. Report; wait for approval; deploy only when authorized.
+
+### Update (content, guide, SEO)
+
+1. Audit affected pages with `content-auditor`/`explore`; check current
+   priorities in `SEO-ROADMAP.md` and keyword/schedule rules.
+2. Fact-check new claims with `researcher`; cite primary sources and date;
+   describe test material honestly; never write a guide a tool page answers.
+3. Lead edits en/pt/id as applicable; new guide: `publishOn`, original/
+   translation/standalone hreflang rule, `SCHEDULE` row in `verify-live.mjs`;
+   wire every hardcoded link surface.
+4. Verify, review, report for approval (same gate as above).
+
+### Fix (bug or regression)
+
+1. Reproduce first with `explore`/a test; add the failing test or
+   `verify-live` row when coverage is missing.
+2. Fix the root cause; if visible behavior changes, update user-facing copy in
+   all locales. Converter fixes still require `npm run fidelity`.
+3. Verify + `reviewer`; report evidence; approval then deploy.
+
 ## Scheduled guides and the daily publisher
 
 Guides publish themselves. Each guide has `publishOn: 'YYYY-MM-DD'`;
