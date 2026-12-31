@@ -292,8 +292,10 @@ else {
   L.push(`- **Organic tool use (GA4, ${days}d):** ${eventBits.join(', ')}.`);
 }
 if (out.index) {
-  const indexed = out.index.results.filter(r => r.coverage === 'Submitted and indexed').length;
-  L.push(`- **Index coverage:** ${indexed}/${out.index.sitemapUrls} sitemap URLs indexed.`);
+  const inspected = out.index.results.filter(r => r.coverage !== null);
+  const indexed = inspected.filter(r => r.coverage === 'Submitted and indexed').length;
+  const failed = out.index.results.length - inspected.length;
+  L.push(`- **Index coverage:** ${indexed}/${inspected.length} inspected sitemap URLs indexed${failed ? ` (${failed} inspections failed, excluded)` : ''}.`);
 }
 L.push('');
 
@@ -395,24 +397,29 @@ if (out.ga4.organicEvents.error) {
 }
 
 if (out.index) {
+  const inspected = out.index.results.filter(r => r.coverage !== null);
+  const failed = out.index.results.length - inspected.length;
   const counts = {};
-  for (const r of out.index.results) {
-    const k = r.coverage || r.error || 'unknown';
+  for (const r of inspected) {
+    const k = r.coverage || 'unknown';
     counts[k] = (counts[k] || 0) + 1;
   }
-  const indexedNow = out.index.results.filter(r => r.coverage === 'Submitted and indexed');
-  const prevMap = new Map((out.index.prevResults || []).map(r => [r.url, r]));
-  const newlyIndexed = out.index.prevSource ? indexedNow.filter(r => prevMap.get(r.url) && prevMap.get(r.url).coverage !== 'Submitted and indexed') : [];
-  const lost = out.index.prevSource ? out.index.results.filter(r => r.coverage !== 'Submitted and indexed' && prevMap.get(r.url)?.coverage === 'Submitted and indexed') : [];
-  const prevIndexedCount = out.index.prevSource ? [...prevMap.values()].filter(r => r.coverage === 'Submitted and indexed').length : null;
+  const indexedNow = inspected.filter(r => r.coverage === 'Submitted and indexed');
+  const prevAll = out.index.prevResults || [];
+  const prevOk = prevAll.filter(r => r.coverage);
+  const prevMap = new Map(prevOk.map(r => [r.url, r]));
+  const newlyIndexed = out.index.prevSource ? indexedNow.filter(r => prevMap.has(r.url) && prevMap.get(r.url).coverage !== 'Submitted and indexed') : [];
+  const lost = out.index.prevSource ? inspected.filter(r => r.coverage !== 'Submitted and indexed' && prevMap.get(r.url)?.coverage === 'Submitted and indexed') : [];
+  const prevIndexedCount = out.index.prevSource ? prevOk.filter(r => r.coverage === 'Submitted and indexed').length : null;
   L.push('## Index coverage (URL Inspection API)');
   L.push('');
-  L.push(`${indexedNow.length}/${out.index.sitemapUrls} sitemap URLs show "Submitted and indexed".`);
+  L.push(`${indexedNow.length}/${inspected.length} inspected sitemap URLs show "Submitted and indexed"${failed ? `; ${failed} inspection(s) failed and are excluded` : ''}.`);
   if (prevIndexedCount !== null) L.push(`Previous snapshot (${out.index.prevSource}): ${prevIndexedCount} indexed → ${signed(indexedNow.length - prevIndexedCount)}.`);
   L.push('');
   L.push('| Coverage state | Count |');
   L.push('|---|---:|');
   for (const [k, v] of Object.entries(counts).sort((a, b) => b[1] - a[1])) L.push(`| ${esc(k)} | ${v} |`);
+  if (failed) L.push(`| Inspection failed (excluded) | ${failed} |`);
   L.push('');
   if (out.index.prevSource) {
     L.push(`- Newly indexed: ${newlyIndexed.length}`);
@@ -438,7 +445,12 @@ if (out.index) {
   if (failed > out.index.results.length * 0.2) {
     console.error(`\nWARNING: ${failed}/${out.index.results.length} index inspections failed — NOT overwriting scratch/reports/index-status.json`);
   } else {
-    fs.writeFileSync(path.join(outDir, 'index-status.json'), JSON.stringify({ generated: out.generated, results: out.index.results }, null, 2));
+    const currentUrls = new Set(out.index.results.map(r => r.url));
+    const merged = new Map((out.index.prevResults || []).filter(r => r.coverage && currentUrls.has(r.url)).map(r => [r.url, r]));
+    for (const r of out.index.results) if (r.coverage !== null) merged.set(r.url, r);
+    const results = [...merged.values()].sort((a, b) => a.url.localeCompare(b.url));
+    fs.writeFileSync(path.join(outDir, 'index-status.json'), JSON.stringify({ generated: out.generated, results }, null, 2));
+    if (failed) console.error(`\n${failed} inspection(s) failed; their previous states were kept in scratch/reports/index-status.json`);
   }
 }
 console.log(md);
