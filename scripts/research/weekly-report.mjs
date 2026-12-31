@@ -229,11 +229,15 @@ if (wantIndex) {
   const legacyPrevPath = path.join(ROOT, 'scratch', 'index-status.json');
   let prevResults = [];
   let prevSource = null;
+  const readSnapshot = p => {
+    const j = JSON.parse(fs.readFileSync(p, 'utf8'));
+    return Array.isArray(j) ? j : (j.results || []);
+  };
   if (fs.existsSync(prevPath)) {
-    prevResults = JSON.parse(fs.readFileSync(prevPath, 'utf8')).results || [];
+    prevResults = readSnapshot(prevPath);
     prevSource = 'scratch/reports/index-status.json';
   } else if (fs.existsSync(legacyPrevPath)) {
-    prevResults = JSON.parse(fs.readFileSync(legacyPrevPath, 'utf8'));
+    prevResults = readSnapshot(legacyPrevPath);
     prevSource = 'scratch/index-status.json';
   }
   out.index = { sitemapUrls: urls.length, results, prevSource, prevResults };
