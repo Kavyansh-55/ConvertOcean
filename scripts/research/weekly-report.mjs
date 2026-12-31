@@ -43,6 +43,7 @@ function addDays(dateStr, n) {
   d.setUTCDate(d.getUTCDate() + n);
   return iso(d);
 }
+if (addDays(end, 0) !== end) throw new Error('--end is not a real calendar date');
 const periods = {
   cur: { start: addDays(end, -(days - 1)), end },
   prev: { start: addDays(end, -(days * 2 - 1)), end: addDays(end, -days) },
@@ -57,32 +58,47 @@ if (!fs.existsSync(tokenPath)) {
   process.exit(1);
 }
 const tokenFile = JSON.parse(fs.readFileSync(tokenPath, 'utf8'));
-async function getToken() {
-  if (tokenFile.access_token && tokenFile.expiry > Date.now() + 60000) return tokenFile.access_token;
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: tokenFile.client_id,
-      client_secret: tokenFile.client_secret,
-      refresh_token: tokenFile.refresh_token,
-      grant_type: 'refresh_token',
-    }),
-  });
-  const t = await res.json();
-  if (!res.ok) throw new Error('Google token refresh failed: ' + JSON.stringify(t));
-  tokenFile.access_token = t.access_token;
-  tokenFile.expiry = Date.now() + (t.expires_in || 3600) * 1000;
-  fs.writeFileSync(tokenPath, JSON.stringify(tokenFile, null, 2), { mode: 0o600 });
-  return t.access_token;
+let refreshPromise = null;
+async function getToken(force = false) {
+  if (!force && tokenFile.access_token && tokenFile.expiry > Date.now() + 60000) return tokenFile.access_token;
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const res = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: tokenFile.client_id,
+          client_secret: tokenFile.client_secret,
+          refresh_token: tokenFile.refresh_token,
+          grant_type: 'refresh_token',
+        }),
+      });
+      const t = await res.json();
+      if (!res.ok) throw new Error('Google token refresh failed: ' + JSON.stringify(t));
+      tokenFile.access_token = t.access_token;
+      tokenFile.expiry = Date.now() + (t.expires_in || 3600) * 1000;
+      fs.writeFileSync(tokenPath, JSON.stringify(tokenFile, null, 2), { mode: 0o600 });
+      return t.access_token;
+    })().finally(() => { refreshPromise = null; });
+  }
+  return refreshPromise;
 }
-const token = await getToken();
-const authHeaders = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+function authHeaders() {
+  return { Authorization: `Bearer ${tokenFile.access_token}`, 'Content-Type': 'application/json' };
+}
+async function authedFetch(url, init = {}) {
+  const used = await getToken();
+  let res = await fetch(url, { ...init, headers: { ...(init.headers || {}), ...authHeaders() } });
+  if (res.status === 401) {
+    if (tokenFile.access_token === used) await getToken(true);
+    res = await fetch(url, { ...init, headers: { ...(init.headers || {}), ...authHeaders() } });
+  }
+  return res;
+}
 
 async function ga4(body) {
-  const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${GA4_PROPERTY}:runReport`, {
+  const res = await authedFetch(`https://analyticsdata.googleapis.com/v1beta/properties/${GA4_PROPERTY}:runReport`, {
     method: 'POST',
-    headers: authHeaders,
     body: JSON.stringify(body),
   });
   const j = await res.json();
@@ -98,15 +114,12 @@ async function ga4(body) {
 }
 
 async function gsc(body) {
-  const doFetch = () => fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(GSC_SITE)}/searchAnalytics/query`, {
-    method: 'POST',
-    headers: authHeaders,
-    body: JSON.stringify(body),
-  });
-  let res = await doFetch();
+  const url = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(GSC_SITE)}/searchAnalytics/query`;
+  const init = { method: 'POST', body: JSON.stringify(body) };
+  let res = await authedFetch(url, init);
   if (res.status === 429) {
     await new Promise(r => setTimeout(r, 3000));
-    res = await doFetch();
+    res = await authedFetch(url, init);
   }
   const j = await res.json();
   if (!res.ok) throw new Error('GSC error: ' + JSON.stringify(j));
@@ -176,13 +189,24 @@ if (wantIndex) {
   let i = 0;
   async function inspect(u) {
     for (let attempt = 0; attempt < 4; attempt++) {
-      const res = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', {
-        method: 'POST',
-        headers: authHeaders,
-        body: JSON.stringify({ inspectionUrl: u, siteUrl: GSC_SITE }),
-      });
+      let res;
+      try {
+        res = await authedFetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', {
+          method: 'POST',
+          body: JSON.stringify({ inspectionUrl: u, siteUrl: GSC_SITE }),
+          signal: AbortSignal.timeout(20000),
+        });
+      } catch (e) {
+        await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+        continue;
+      }
+      if (res.status === 401) {
+        throw new Error('Google authentication failed during index inspection (401). Re-run scratch/google-login.mjs if the token was revoked.');
+      }
       if (res.status === 429 || res.status >= 500) {
-        await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
+        const retryAfter = Number(res.headers.get('retry-after'));
+        const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 2000 * (attempt + 1);
+        await new Promise(r => setTimeout(r, Math.min(wait, 15000)));
         continue;
       }
       const j = await res.json();
@@ -191,7 +215,8 @@ if (wantIndex) {
     }
     return { url: u, coverage: null, verdict: null, lastCrawl: null, error: 'rate limited / server error' };
   }
-  await Promise.all(Array.from({ length: 4 }, async () => {
+  const concurrency = Math.max(1, Number(process.env.CO_INDEX_CONCURRENCY) || 8);
+  await Promise.all(Array.from({ length: concurrency }, async () => {
     while (i < urls.length) {
       const u = urls[i++];
       results.push(await inspect(u));
@@ -211,7 +236,7 @@ if (wantIndex) {
     prevResults = JSON.parse(fs.readFileSync(legacyPrevPath, 'utf8'));
     prevSource = 'scratch/index-status.json';
   }
-  out.index = { sitemapUrls: urls.length, results, prevSource };
+  out.index = { sitemapUrls: urls.length, results, prevSource, prevResults };
 }
 
 // ---------- assemble markdown ----------
@@ -400,12 +425,21 @@ if (out.index) {
 
 const md = L.join('\n');
 const outDir = path.join(ROOT, 'scratch', 'reports');
-const outPath = arg('--out', path.join(outDir, `weekly-${end}.md`));
+const rawOut = arg('--out', path.join(outDir, `weekly-${end}.md`));
+const outPath = path.resolve(ROOT, rawOut.endsWith('.md') ? rawOut : `${rawOut}.md`);
+if (!outPath.startsWith(path.join(ROOT, 'scratch') + path.sep)) {
+  throw new Error('--out must be inside scratch/ (analytics data stays out of the public repo)');
+}
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, md);
 fs.writeFileSync(outPath.replace(/\.md$/, '.json'), JSON.stringify(out, null, 2));
 if (out.index) {
-  fs.writeFileSync(path.join(outDir, 'index-status.json'), JSON.stringify({ generated: out.generated, results: out.index.results }, null, 2));
+  const failed = out.index.results.filter(r => r.coverage === null).length;
+  if (failed > out.index.results.length * 0.2) {
+    console.error(`\nWARNING: ${failed}/${out.index.results.length} index inspections failed — NOT overwriting scratch/reports/index-status.json`);
+  } else {
+    fs.writeFileSync(path.join(outDir, 'index-status.json'), JSON.stringify({ generated: out.generated, results: out.index.results }, null, 2));
+  }
 }
 console.log(md);
 console.error(`\nWrote ${path.relative(ROOT, outPath)} and .json`);

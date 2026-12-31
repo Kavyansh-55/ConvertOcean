@@ -91,7 +91,8 @@ these in `.opencode/agents/` (`site-lead` primary; `/new-tool`, `/update`,
   - `researcher` — web facts with primary-source URLs and dates.
   - `content-auditor` — page copy/SEO/i18n against implementation and rules.
   - `verifier` — runs checks and reports every `FAIL` line verbatim.
-  - `reviewer` — independent diff review against the rules below.
+  - `reviewer` — independent diff review against the non-negotiables and
+    known traps in this file.
 - Skip workers for a small one-file change; a worker costs a fresh context
   and roughly an order of magnitude more tokens than doing the lookup inline.
   Use them when work is parallelizable or would flood the lead's context.
