@@ -1022,7 +1022,7 @@ export const seoContentMap: Record<string, SEOData> = {
   },
   'word-to-pdf': {
     title: 'Convert Word to PDF Online - Keep Layout Styles | ConvertOcean',
-    description: 'Convert DOCX Word documents to print-ready PDF files locally in your browser. Secure, fast, and completely offline capable.',
+    description: 'Convert DOCX Word documents to print-ready PDF files in your browser. Headings, tables, images and header/footer are kept; files stay on your device.',
     content: `
 <div class="content-card">
   <h2>Converting Word Documents to PDF Layouts.</h2>
@@ -1040,20 +1040,42 @@ export const seoContentMap: Record<string, SEOData> = {
   </ul>
 
   <h3>Conversion Notes.</h3>
-  <p>The converter parses modern OpenXML .docx files; if you have a legacy .doc from Word 97–2003, re-save it as .docx first. Embedded images, margins, lists, and headers carry into the PDF. When a document uses a font that is not available to the browser, the engine maps it to a metric-compatible fallback (such as Arial or Helvetica) to preserve alignment — if exact brand typography matters, embed standard fonts in the source document. Everything renders locally in your browser sandbox, so unpublished manuscripts and confidential letters are never uploaded. Going the other direction? Use <a href="/pdf-to-word/">PDF to Word</a> to make a PDF editable again, extract plain text with <a href="/docx-to-txt/">Word to TXT</a>, or bundle several converted documents into one file with <a href="/merge-pdf/">Merge PDF</a>.</p>
+  <p>The converter parses modern OpenXML .docx files; if you have a legacy .doc from Word 97–2003, re-save it as .docx first. Microsoft's own fonts cannot be redistributed, so each run is drawn in a substitute matched by category — Roboto for sans-serif faces such as Calibri, Arial or Aptos, Noto Serif for serif faces such as Times New Roman or Georgia, and Noto Mono for monospaced text — and that substitute is embedded in the PDF. Line breaks can therefore differ slightly from Word's. Because the substitute is an approximation rather than a copy of your font, spaced-out letterhead and tight display type are the first places a difference shows; ordinary body copy is usually indistinguishable.</p>
+  <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+      <thead>
+        <tr style="background-color: var(--colors-canvas-soft-2);">
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Part of the document</th>
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">What happens in the PDF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Headings, paragraphs, bold and italic, alignment, text and table colours</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Kept, including relative font sizes, centred and right-aligned paragraphs, and table cell shading</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Bulleted and numbered lists, tables</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Kept, with numbered list counters carrying on through the document</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Inline images</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Embedded in the document flow at the display size the document specifies</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">First section's default header and footer</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Repeated on every page; PAGE and NUMPAGES fields are evaluated. Later sections' own headers and first-page or even-page variants are not used</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Page breaks</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">A break at the start of a paragraph begins a new PDF page; a break in the middle of a paragraph is not a page split</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">A later section in landscape or portrait</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Starts a new page in the new orientation, so a landscape appendix stays landscape — but page size, margins and running header still come from the first section</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Hyperlinks</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Kept as clickable link annotations</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Floating shapes and text boxes</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Not reproduced — check any document that depends on them</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Two practical limits come with working in the browser. Files can be up to 15 MB, and an empty .docx is rejected before conversion rather than turning into a blank page. Serif or monospace documents fetch the Noto substitute once from a CDN and the browser caches it; a document set entirely in sans-serif (Calibri, Arial, Aptos) downloads no font at all. If a complex file takes longer than 25 seconds to lay out, the tool exports the on-screen text preview as a fallback PDF rather than hanging.</p>
+  <p>Everything else renders locally in your browser sandbox, so unpublished manuscripts and confidential letters never leave your device. Going the other direction? Use <a href="/pdf-to-word/">PDF to Word</a> to make a PDF editable again, extract plain text with <a href="/docx-to-txt/">Word to TXT</a>, or bundle several converted documents into one file with <a href="/merge-pdf/">Merge PDF</a>.</p>
 </div>
     `,
     faqs: [
-      { question: "Does the converter preserve embedded images?", answer: "Yes. Inline images, page margins, lists, tables and the default header and footer are carried into the PDF. Floating shapes and text boxes are not reproduced exactly, so check a document that depends on them." },
+      { question: "Does the converter preserve embedded images?", answer: "Yes, inline pictures are carried into the PDF at the display size the document sets. Inline images, margins, lists, tables and the first section's default header and footer are carried into the PDF. Floating shapes and text boxes are not reproduced, and anchored images lose their floating position, so check a document that depends on them." },
       { question: "Can I convert legacy .doc files?", answer: "This tool is optimized for modern OpenXML DOCX files. For legacy .doc files, save them as .docx in Word before converting." },
       { question: "How does the local converter handle missing fonts?", answer: "Fonts are not taken from your computer. Text is drawn in a substitute that matches its category: Roboto for sans-serif faces such as Calibri or Arial, Noto Serif for serif faces such as Times New Roman, and Noto Mono for monospaced text. The substitute is embedded in the PDF, so it looks the same on every machine, but line breaks can differ slightly from Word’s." }
     ,
-      { question: "how to save word doc as pdf", answer: "Two ways. In Word itself, use File then Save As (or Export) and pick PDF from the file-type list. If Word is not installed, or the document is confidential, drop the .docx into the converter above instead — it produces the PDF in your browser, so the file never leaves your device. Either route keeps headings, images, tables and page breaks; ours also embeds the fonts it draws with so the layout holds on any machine." }
+      { question: "how to save word doc as pdf", answer: "Two ways. In Word itself, use File then Save As (or Export) and pick PDF from the file-type list. If Word is not installed, or the document is confidential, drop the .docx into the converter above instead — it produces the PDF in your browser, so the file never leaves your device. Either route keeps headings, images, tables and page breaks; ours also embeds the substitute fonts it draws with so the layout holds on any machine." }
     ]
   },
   'pdf-to-word': {
     title: 'Convert PDF to Word Free - Editable DOCX | ConvertOcean',
-    description: 'Convert PDF to Word free and offline in your browser. Rebuilds paragraphs, headings and table borders into an editable Microsoft Word (.docx) file.',
+    description: 'Convert PDF to Word free in your browser. Paragraphs, headings, colours and detected tables rebuild into an editable .docx — nothing is uploaded.',
     content: `
 <div class="content-card">
   <h2>Converting PDF Files into Editable Word Documents.</h2>
@@ -1066,20 +1088,36 @@ export const seoContentMap: Record<string, SEOData> = {
   <p>PDF stores characters at absolute coordinates — it has no concept of a paragraph. The converter reads those positioned glyphs, groups them into lines by their vertical positions, merges lines into paragraphs based on spacing patterns, and detects aligned bounding boxes to rebuild tables as real Word tables rather than strings of spaces. The result is a .docx that flows and re-wraps naturally when you edit it, not a frozen snapshot.</p>
 
   <h3>What to Expect in the Output.</h3>
-  <ul>
-    <li><strong>Body text and headings:</strong> convert reliably, with sizes and basic styling preserved.</li>
-    <li><strong>Tables:</strong> regular grids rebuild well; heavily merged or borderless layouts may need touch-up.</li>
-    <li><strong>Multi-column layouts:</strong> converters must guess reading order — expect some reflow in newsletters and academic papers.</li>
-    <li><strong>Custom-encoded fonts:</strong> rare decorative fonts can produce garbled characters; standard PDFs translate cleanly.</li>
-  </ul>
+  <p>Results are honest rather than magical: text-based PDFs come back as editable text, and anything the PDF drew in a way Word cannot express comes back as a picture or a simpler layout.</p>
+  <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+      <thead>
+        <tr style="background-color: var(--colors-canvas-soft-2);">
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">In the PDF</th>
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">In the Word file</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Body text, bold, italic, underline, colours and font sizes</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Editable text with matching runs, colours and sizes</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Headings</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Editable text at the larger size with extra spacing — styled like a heading, but not tagged with Word's built-in Heading 1/2 styles, so an automatic table of contents will not pick them up</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Alignment and indentation</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Centred paragraphs stay centred and indents are reproduced; right-aligned lines sit at their measured indent rather than being set flush right</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Tables</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Ruled tables with aligned columns rebuild as real Word tables; heavily merged or borderless layouts may need touch-up</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Diagrams, charts, figures</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Captured as inline pictures in reading order and rendered at 2.5× for a crisp result; only drawn regions roughly 40 point wide and 24 point tall or larger qualify, so a tiny inline logo can be missed</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Multi-column pages</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Columnar lines become tab-stop lines; a simple two-column page reads in order, but complex newsletter and academic layouts can reflow</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Page size and margins</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Page size (Letter, A4, …) comes from the first page; side margins are estimated from where the text sits, with half-inch top and bottom margins</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Custom-encoded fonts</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Rare decorative fonts can produce garbled characters; standard PDFs translate cleanly</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Two limits worth knowing before you start. Files can be up to 25 MB, and the converter works on one PDF at a time. A PDF with no selectable text and no vector drawings — a phone scan, for example — is stopped before conversion with a link to <a href="/image-to-text/">Image to Text OCR</a>, rather than returning an empty document. An encrypted PDF cannot be read, so remove the password first.</p>
   <p>For a checklist that prevents formatting loss — including the five-minute post-conversion cleanup routine — read our guide on <a href="/guides/pdf-to-word-without-losing-formatting/">converting PDF to Word without losing formatting</a>. If you only need the raw words and not the layout, <a href="/pdf-to-txt/">PDF to TXT</a> is faster, and the finished document can go back to fixed form anytime with <a href="/word-to-pdf/">Word to PDF</a>. As always, parsing happens in your browser — contracts and financial statements are never uploaded.</p>
 </div>
     `,
     faqs: [
-      { question: "Will my PDF tables be editable in the Word document?", answer: "Yes. Our layout mapper groups tabular bounding boxes to compile proper tables instead of plain text spans." },
+      { question: "Will my PDF tables be editable in the Word document?", answer: "Ruled tables with aligned columns become real Word tables rather than strings of spaces. Heavily merged or borderless layouts may need touch-up." },
       { question: "Why do some characters display as garbled text in Word?", answer: "This occurs if the PDF uses custom font encodings that do not map to standard unicode tables. Standard PDFs translate cleanly." },
       { question: "Is my legal or financial data safe?", answer: "Absolutely. The parsing and document compilation occur client-side in browser memory with no network uploads." },
-      { question: "how to convert pdf to word", answer: "Select your PDF in the converter above and download the .docx it produces. Headings, bold and italic runs, font sizes, indentation and detected tables are rebuilt as native Word formatting, and diagrams and logos are embedded as images at their original position. The conversion runs entirely in your browser, so the document never leaves your device." },
+      { question: "how to convert pdf to word", answer: "Select your PDF in the converter above and download the .docx it produces. Headings, bold and italic runs, colours, font sizes, indentation and detected tables are rebuilt as editable Word formatting, and diagrams and figures are embedded as inline pictures near their place in the text. The conversion runs entirely in your browser, so the document never leaves your device." },
       { question: "how to turn pdf into word", answer: "Drop the PDF into the tool above and it returns an editable Word (.docx) file. Digitally created, text-based PDFs turn into Word most accurately. A scanned PDF is a picture of text rather than text itself, so run it through our image to text tool at /image-to-text/ first, then convert the result." }
     ]
   },
@@ -1126,7 +1164,7 @@ export const seoContentMap: Record<string, SEOData> = {
   },
   'pptx-to-pdf': {
     title: 'Convert PowerPoint (PPT) to PDF Online | ConvertOcean',
-    description: 'Convert PowerPoint slides to PDF in your browser, one slide per page with the theme and layout kept. Old .ppt file? Re-save it as .pptx first, shown below.',
+    description: 'Convert PowerPoint slides to PDF in your browser, one slide per page with the theme and layout kept. Old .ppt files need re-saving as .pptx first.',
     content: `
 <div class="content-card">
   <h2>Converting PowerPoint Slides to PDF Documents.</h2>
@@ -1136,7 +1174,29 @@ export const seoContentMap: Record<string, SEOData> = {
   <p>Three reasons come up constantly. First, <strong>the recipient problem</strong>: not everyone has PowerPoint, and web viewers mangle fonts and spacing — a PDF renders identically on every phone, tablet, and laptop. Second, <strong>the accidental-edit problem</strong>: a .pptx opens straight into editing mode, where a stray keystroke moves a text box before forwarding; a PDF is read-only by default. Third, <strong>the font problem</strong>: your deck's typography only displays correctly on machines that have your fonts installed, while the PDF bakes the rendered result in. A fourth, quieter reason: a PDF export is a fixed snapshot, which makes it the natural format for approval trails and versioned records of what was actually presented.</p>
 
   <h3>What Converts and What Goes Still.</h3>
-  <p>Each slide becomes one PDF page at its native aspect ratio — 16:9 widescreen decks produce 16:9 landscape pages, 4:3 decks stay 4:3. Text, images, shapes, and their positions carry over. Anything time-based is frozen: transitions, build animations, embedded video and audio, and presenter notes are not part of the static page. If an animation reveals content step-by-step, the PDF shows the slide's final state, so check that overlapping build elements still read clearly.</p>
+  <p>Each slide becomes one PDF page at its native aspect ratio — a 16:9 widescreen deck produces 16:9 landscape pages, and a 4:3 deck stays 4:3. Each slide is re-rendered for export at 2,600 pixels across (over 220 DPI on an A4-landscape-width page) as a high-quality JPEG, with the slide's own text laid over it in an invisible layer so the PDF stays selectable, searchable and readable by a screen reader. Speaker notes are carried into that invisible layer too — searchable and copyable, but not printed over the slide.</p>
+  <p>Anything time-based is frozen: transitions, build animations, and embedded video and audio. If an animation reveals content step-by-step, the PDF shows the slide's final state, and a video slide exports as its poster frame. A few slide objects are not drawn at all, so check any deck that depends on them:</p>
+  <div style="overflow-x: auto; margin: var(--spacing-lg) 0;">
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid var(--colors-hairline); font-size: 14px; text-align: left;">
+      <thead>
+        <tr style="background-color: var(--colors-canvas-soft-2);">
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Slide content</th>
+          <th style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">In the PDF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Slide size and aspect ratio, backgrounds, theme colours and fonts, layouts and masters</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Rendered as you see them; each page matches the deck's proportions</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Text, tables, shapes, connectors and lines</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Drawn on the slide, with text also placed invisibly underneath so it can be selected, searched and read aloud</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Pictures in PNG, JPG/JPEG, GIF, WebP, SVG or BMP</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Drawn at their slide position and rotation</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Speaker notes</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Carried in the invisible text layer as searchable, copyable text — not printed on the slide</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Transitions, build animations, video and audio</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Frozen: the final state is shown, and a video appears as its poster frame</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Charts and SmartArt</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Not drawn — convert them to pictures in PowerPoint before exporting</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">EMF and WMF images</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Skipped — replace them with PNG or JPG first</td></tr>
+        <tr><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Fonts not installed on your device</td><td style="padding: 10px; border-bottom: 1px solid var(--colors-hairline);">Drawn with the closest font the browser has, because a font embedded in the .pptx is not loaded</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Decks can be up to 25 MB. If an animation reveals content step-by-step, check that overlapping build elements still read clearly in the final state before sending the PDF on.</p>
 
   <h3>Typical Jobs.</h3>
   <ul>
@@ -1156,6 +1216,8 @@ export const seoContentMap: Record<string, SEOData> = {
       { question: "Will slide transition animations work in the PDF?", answer: "No, PDF is a static document format. Slide transitions and interactive triggers are disabled." },
       { question: "Is my presentation uploaded to a third party?", answer: "No, all slide text, images, and coordinates are compiled locally on your device." },
       { question: "How does the tool handle legacy .ppt files?", answer: "It tells you the truth rather than producing a broken file: .ppt is an OLE compound binary that browsers cannot open, so selecting one shows a message asking you to re-save it as .pptx first. Open it in PowerPoint or the free LibreOffice Impress, use File → Save As and choose .pptx, then select that file here. Conversion still runs entirely on your device." },
+      { question: "Are speaker notes included in the PDF?", answer: "Yes, in the PDF's invisible text layer: each slide's notes are added as searchable, copyable text that does not print over the slide. That means notes can be found with Ctrl+F or copied out, while the page still looks like the slide." },
+      { question: "Are charts and SmartArt converted?", answer: "No. Charts and SmartArt are not drawn into the PDF, and EMF or WMF pictures are skipped too. In PowerPoint, right-click the chart or graphic and choose Save as Picture, then insert that PNG or JPG on the slide and export again." },
       { question: "how to save ppt as pdf", answer: "In PowerPoint, use File then Save As (or Export) and choose PDF. If PowerPoint is not installed, or the deck is confidential, select the .pptx above instead and the PDF is built in your browser, so the file never leaves your device. Each slide becomes one page, and the slide's text is laid invisibly over the rendered image, so the PDF stays selectable, searchable and readable by a screen reader rather than being a stack of flat pictures." },
       { question: "how to convert ppt to pdf", answer: "Select your .pptx above and download the PDF — one page per slide, in the deck's own proportions. Note this converter needs the modern .pptx format; a legacy .ppt has to be opened in PowerPoint or LibreOffice and re-saved as .pptx first. Speaker notes are carried across into the PDF's invisible text layer, so they stay searchable and copyable without printing over the slide. Embedded video cannot play inside a PDF, so a video slide exports as its poster frame." },
       { question: "how to print ppt to pdf without white border", answer: "The white bands appear when a 16:9 deck is printed onto a fixed A4 page — the slide keeps its shape and the leftover paper shows as margin. This converter sizes each PDF page to the deck's own aspect ratio and draws the slide across the whole of it, corner to corner, so there is no border to remove. If you have already got a bordered PDF from PowerPoint, re-export from the .pptx here rather than trying to crop the result." }

@@ -43,13 +43,13 @@ const rawTools: ToolData[] = [
     description: 'Convert XLS, XLSX, and CSV spreadsheets to PDF directly in your browser. No server uploads. 100% private, secure, and offline capable.',
     headline: 'Excel to PDF.',
     subtitle: 'Convert Excel spreadsheets (.xlsx, .xls, .csv) into clean, print-ready PDF tables — every sheet, with selectable text.',
-    quickAnswer: 'To convert Excel to PDF without uploading your file, drop an .xlsx, .xls, or .csv spreadsheet into the tool above and download the PDF. Each sheet is drawn as a real, bordered table with a shaded header that repeats on every page, and the text stays selectable and searchable (not a flat image). All sheets in the workbook are included by default. The conversion runs entirely in your browser — the spreadsheet never leaves your device, and it keeps working offline once the page has loaded.',
+    quickAnswer: 'To convert Excel to PDF without uploading your file, drop an .xlsx, .xls, or .csv spreadsheet into the tool above and download the PDF. Each sheet is drawn as a real, bordered table with a shaded header that repeats on every page, and the text stays selectable and searchable (not a flat image). All sheets in the workbook are included by default. The conversion runs entirely in your browser — the spreadsheet never leaves your device, and it keeps working offline once the page has loaded. The one exception: a workbook using characters beyond plain Latin — Hindi, or Latin letters outside the standard set — fetches a matching Unicode font once from the CDN (NotoSans or NotoSansDevanagari), and the browser caches it.',
     icon: '📊',
     category: 'Excel Converter',
     categorySlug: 'excel-converter',
     faqs: [
       { question: 'Do files get uploaded to a server?', answer: 'No uploads are performed. All data parsing, calculations, and rendering occur entirely in your local browser sandbox memory, and files are automatically removed when you close the tab.' },
-      { question: 'Does it work offline?', answer: 'Yes. You can completely disconnect from the internet and run these tools. The conversion models are loaded directly into browser cache memory.' },
+      { question: 'Does it work offline?', answer: 'For a workbook written in plain Latin text, yes: once the page has loaded, the converter needs no further network access. A workbook with characters beyond that — Hindi, or Latin letters outside the standard set — fetches a matching Unicode font once from a CDN (NotoSans for Latin-extended text, NotoSansDevanagari for Devanagari), which the browser caches. If that fetch fails, the sheet still converts with the standard font and the tool warns that some characters may not appear correctly.' },
       { question: 'Are all sheets converted?', answer: 'Yes. Every sheet in the workbook is converted by default, each starting on its own page with its name as a heading. You can switch it to just the sheet you are previewing if you prefer.' },
       { question: 'Is the text selectable in the PDF?', answer: 'Yes. Tables are drawn as real vector tables, so the text stays selectable, searchable and crisp at any zoom — rather than a rasterised screenshot. Long tables paginate automatically and the header row repeats on each page.' },
       { question: 'Do I need to sign up for an account?', answer: 'No. Every converter is immediately unlocked, 100% free, and completely untracked. No signup is required.' }
@@ -951,17 +951,17 @@ const rawTools: ToolData[] = [
     slug: 'word-to-pdf',
     name: 'Word to PDF',
     title: 'Convert Word to PDF Online - 100% Private | ConvertOcean',
-    description: 'Convert Word document files (.docx) to print-ready PDF files in your browser. 100% private and offline-capable.',
+    description: 'Convert Word document files (.docx) to print-ready PDF files in your browser. 100% private, with no server uploads.',
     headline: 'Word to PDF.',
     subtitle: 'Convert Word documents (.docx) to a clean, selectable-text PDF locally on your device.',
-    quickAnswer: 'To convert Word to PDF, drop a .docx file into the tool above and download the PDF. Headings, bold and italic text, lists and tables carry over, and the result is a real vector PDF — the text stays selectable and searchable, and pages break cleanly without slicing through a line. The conversion runs locally in your browser sandbox — no uploads and no account, for .docx files up to 15 MB.',
+    quickAnswer: 'To convert Word to PDF, drop a .docx file into the tool above and download the PDF. Headings, bold and italic text, lists and tables carry over, and the result is a real vector PDF — the text stays selectable and searchable, and a page break at the start of a paragraph starts a new PDF page. The conversion runs locally in your browser sandbox — no uploads and no account, for .docx files up to 15 MB.',
     icon: '📝',
     category: 'Document Tools',
     categorySlug: 'document-tools',
     faqs: [
       { question: 'Do files get uploaded to a server?', answer: 'No uploads are performed. All data parsing, calculations, and rendering occur entirely in your local browser sandbox memory, and files are automatically removed when you close the tab.' },
-      { question: 'Does it work offline?', answer: 'Yes. Once the page has loaded, the converter runs entirely in your browser with no further network access.' },
-      { question: 'Is the text selectable in the PDF?', answer: 'Yes. The document is rendered as a real vector PDF, so text stays selectable and searchable and headings, bold, italic, lists and tables are preserved — rather than a flat screenshot of the page. Exact Word fonts and complex page layouts (columns, headers/footers) may be simplified.' }
+      { question: 'Does it work offline?', answer: 'For a document set in sans-serif fonts, yes: once the page has loaded, the converter needs no further network access. When the document uses serif or monospace text, the Noto Serif or Noto Mono substitute is fetched once from a CDN the first time it is needed and then cached by the browser. If that fetch fails, those passages fall back to the default face and the tool tells you so.' },
+      { question: 'Is the text selectable in the PDF?', answer: 'Yes. The document is rendered as a real vector PDF, so text stays selectable and searchable and headings, bold, italic, lists and tables are preserved — rather than a flat screenshot of the page. Word fonts are replaced by category substitutes, and complex layouts such as multi-column text or floating text boxes may be simplified.' }
     ],
     relatedTools: ['pdf-to-word', 'docx-to-txt', 'txt-to-pdf']
   },
@@ -969,18 +969,18 @@ const rawTools: ToolData[] = [
     slug: 'pdf-to-word',
     name: 'PDF to Word',
     title: 'Convert PDF to Word Online - 100% Private | ConvertOcean',
-    description: 'Convert PDF documents to editable Microsoft Word files (.docx) offline in your browser. Keeps headings, bold, tables, diagrams and layout. Zero server uploads.',
+    description: 'Convert PDF documents to editable Microsoft Word files (.docx) in your browser. Rebuilds headings, bold text, colours, tables and diagrams. Nothing is uploaded.',
     headline: 'PDF to Word.',
     subtitle: 'Rebuild PDF text, formatting, tables and diagrams into an editable Word (.docx) document client-side.',
-    quickAnswer: 'To convert a PDF to an editable Word document, select the PDF above and download the converted .docx file. Headings, bold and italic text, font sizes, indentation and detected tables are rebuilt as native Word formatting, and diagrams, figures and logos are embedded as images at their original position. Digitally created, text-based PDFs convert best; scanned PDFs need OCR first. Processing happens 100% client-side in your browser, so confidential documents are never uploaded to any server.',
+    quickAnswer: 'To convert a PDF to an editable Word document, select the PDF above and download the converted .docx file. Headings, bold and italic text, font sizes, colours, indentation and detected tables are rebuilt as editable Word formatting, and diagrams and figures are embedded as inline pictures near their place in the text. Digitally created, text-based PDFs convert best; a scanned PDF with no text layer is stopped with a clear message pointing to OCR first. Processing happens 100% client-side in your browser, so confidential documents are never uploaded to any server.',
     icon: '📄',
     category: 'Document Tools',
     categorySlug: 'document-tools',
     faqs: [
       { question: 'Do files get uploaded to a server?', answer: 'No uploads are performed. All data parsing, calculations, and rendering occur entirely in your local browser sandbox memory, and files are automatically removed when you close the tab.' },
       { question: 'Does it work offline?', answer: 'Yes. Once loaded, the extraction and compiling run 100% offline.' },
-      { question: 'Is formatting preserved?', answer: 'Yes. The converter reads the font, size, weight and position of every text fragment in the PDF and rebuilds headings, bold and italic runs, indentation, columns and detected tables as native Word formatting in a real .docx file.' },
-      { question: 'Are diagrams and images included?', answer: 'Yes. Diagrams, flowcharts, figures and logos are detected and embedded as pictures at their original position, while the surrounding text and tables stay fully editable. Diagrams come in as images (not editable Word shapes), which matches how other converters handle them.' }
+      { question: 'Is formatting preserved?', answer: 'Mostly, but not everything. The converter reads the font, size, weight, colour and position of every text fragment in the PDF and rebuilds headings as larger, spaced runs, bold and italic text, colours, indentation, centred alignment and detected tables in a real .docx file. Headings are not tagged with Word\'s built-in Heading styles, and multi-column pages become tab-stop lines, so they can reflow when you edit.' },
+      { question: 'Are diagrams and images included?', answer: 'Larger drawings, flowchart blocks, charts and figures are captured as inline pictures near their place in the text, while the surrounding text and tables stay fully editable. Only drawn regions roughly 40 point wide and 24 point tall or more are captured, so a tiny inline logo can be missed. Figures come in as images (not editable Word shapes), which matches how other converters handle them.' }
     ],
     relatedTools: ['word-to-pdf', 'pdf-to-txt', 'txt-to-pdf']
   },
@@ -1008,13 +1008,13 @@ const rawTools: ToolData[] = [
     description: 'Convert modern PowerPoint (.pptx) files to PDF in your browser. Slides render with their real layout, theme and background — nothing is uploaded.',
     headline: 'PowerPoint to PDF.',
     subtitle: 'Render slides with their real layout and theme, then compile them to PDF locally.',
-    quickAnswer: 'To convert PowerPoint (PPT) to PDF, select a .pptx file above and download a PDF that keeps each slide\'s real layout, theme, colours, text, and tables — one slide per page. It is ideal for sharing decks that look identical on any device without PowerPoint. Legacy .ppt must be re-saved as .pptx first. Everything runs in your browser.',
+    quickAnswer: 'To convert PowerPoint (PPT) to PDF, select a .pptx file above and download a PDF that keeps each slide\'s real layout, theme, colours, text, and tables — one slide per page, in the deck\'s own proportions. Each slide\'s text is also laid invisibly over the page, so the PDF stays selectable and searchable, and speaker notes are carried as searchable text that never prints over the slide. Charts and SmartArt are not drawn; a legacy .ppt must be re-saved as .pptx first. Everything runs in your browser, nothing is uploaded, and decks can be up to 25 MB.',
     icon: '📊',
     category: 'Document Tools',
     categorySlug: 'document-tools',
     faqs: [
       { question: 'Do files get uploaded to a server?', answer: 'No uploads are performed. All data parsing, calculations, and rendering occur entirely in your local browser sandbox memory, and files are automatically removed when you close the tab.' },
-      { question: 'Does it work offline?', answer: 'Yes. The PowerPoint zip structure is parsed directly inside the browser memory.' }
+      { question: 'Does it work offline?', answer: 'Yes. Once the page has loaded, the deck is parsed and rendered entirely in your browser with no further network access — slides draw with the fonts your device already has, so no font downloads are needed.' }
     ],
     relatedTools: ['compress-powerpoint', 'merge-pptx', 'word-to-pdf', 'merge-pdf']
   },
